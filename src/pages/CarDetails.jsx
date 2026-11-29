@@ -34,10 +34,12 @@ export default function CarDetails() {
     'Splendid Silver':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081000_d6770866.jpg?fm=auto&q=75&w=728',
     'Magma Grey':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081005_31aeec63.jpg?fm=auto&q=75&w=728',
     'Bluish Black':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080950_6aa2a43e.jpg?fm=auto&q=75&w=728',
+    'Sizzling Red':'https://www.v3cars.com/media/model-imgs/007242Sizzling%20Red.webp',
     'Sizzling Red with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080830_9a8e89b7.jpg?fm=auto&q=75&w=728',
-    'Lustrous Beige':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080850_9a8e89b7.jpg?fm=auto&q=75&w=728',
-    'Vivacious Orange':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080900_9a8e89b7.jpg?fm=auto&q=75&w=728',
-    'Pearl Arctic White with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081020_31aeec63.jpg?fm=auto&q=75&w=728'
+    'Lustrous Beige':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080928_f1c6a9f7.jpg?fm=auto&q=75&w=728',
+    'Vivacious Orange':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080942_03b77669.jpg?fm=auto&q=75&w=728',
+    'Lustrous Beige with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081024_3ce206da.jpg?fm=auto&q=75&w=728',
+    'Pearl Arctic White with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081029_36f0fcf1.jpg?fm=auto&q=75&w=728'
   };
   const initialColor=colors.length?(typeof colors[0]==='string'?colors[0]:colors[0]?.name):null;
   const currentColor=selectedColor||initialColor;
