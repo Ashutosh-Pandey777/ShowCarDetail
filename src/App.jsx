@@ -15,6 +15,8 @@ import Layout from '@/components/layout/Layout';
 import Home from '@/pages/Home';
 import Browse from '@/pages/Browse';
 import CarDetails from '@/pages/CarDetails';
+import VariantCompare from '@/pages/VariantCompare';
+import VariantDetails from '@/pages/VariantDetails';
 import Compare from '@/pages/Compare';
 import Brand from '@/pages/Brand';
 import FindNewVehicles from '@/pages/FindNewVehicles';
@@ -53,6 +55,8 @@ const AuthenticatedApp = () => (
       <Route path="/terms-and-conditions" element={<CompanyInfoPage />} />
       <Route path="/advertise" element={<CompanyInfoPage />} />
       <Route path="/car/:id" element={<CarDetails />} />
+      <Route path="/car/:id/compare" element={<VariantCompare />} />
+      <Route path="/car/:id/variant/:index" element={<VariantDetails />} />
       <Route path="/compare" element={<Compare />} />
       <Route path="/brand/:slug" element={<Brand />} />
       <Route path="/vehicle-category/find-new-cars" element={<FindNewVehicles vehicle="Car" />} />
