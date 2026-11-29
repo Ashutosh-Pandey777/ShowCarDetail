@@ -19,8 +19,7 @@ export default function CarDetails() {
   const gallery=[...new Set([...(Array.isArray(car.gallery)?car.gallery:[]),car.image_url].filter(Boolean))];
   const colors=Array.isArray(car.colors)?car.colors:[];
   const colorImages=car.color_images||car.colorImages||{};
-  const colorImage=selectedColor&&(colorImages[selectedColor]||colors.find(c=>typeof c==='object'&&c.name===selectedColor)?.image_url);
-  const activeGallery=colorImage?[colorImage,...gallery.filter(x=>x!==colorImage)]:gallery;
+  const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
   const specLabels=[...new Set(chosen.flatMap(v=>(v.specifications||[]).flatMap(s=>(s.items||[]).map(x=>x.label).filter(Boolean))))];
@@ -44,7 +43,7 @@ export default function CarDetails() {
         {filteredVariants.length?filteredVariants.map(v=>{const index=variants.indexOf(v);return <div key={index} className="border-b border-slate-100 p-4 last:border-0"><div className="flex flex-wrap items-center justify-between gap-3"><div><Link to={'/car/'+id+'/variant/'+index} className="text-lg font-bold text-sky-700 hover:underline">{v.name} →</Link><p className="mt-1 text-sm text-slate-500">{[v.fuel_type,v.transmission,v.mileage,v.engine].filter(Boolean).join(' · ')}</p></div><div className="text-right"><p className="font-bold">{price(v.price)}</p><p className="text-xs text-slate-500">Ex-showroom</p></div></div><div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-600">{(v.specifications||[]).flatMap(s=>s.items||[]).slice(0,5).map(x=>x.label+': '+x.value).join(' · ')}</p><label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={selectedVariants.includes(index)} onChange={()=>toggleVariant(index)} className="h-4 w-4 accent-emerald-700"/> Add to Compare</label></div></div>}) : <p className="p-8 text-center text-sm text-slate-500">No variants match these filters.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-900">{selectedVariants.length} of 4 variants selected</p><button disabled={selectedVariants.length<2} onClick={()=>navigate('/car/'+id+'/compare?variants='+selectedVariants.join(','))} className="rounded-lg bg-orange-600 px-6 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Compare Selected Variants</button></div></div>
       </section>
-      <section id="colours" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Colours</h2><p className="mt-1 text-sm text-slate-500">Choose a colour to preview its available image.</p><div className="mt-4 flex flex-wrap gap-3">{colors.length?colors.map((c,i)=>{const name=typeof c==='string'?c:c.name||'Colour '+(i+1);const hex=typeof c==='object'?c.hex||c.color:name;return <button key={name+i} onClick={()=>{setSelectedColor(name);setActiveImg(0)}} className={'flex items-center gap-2 rounded-full border px-4 py-2 text-sm '+(selectedColor===name?'border-emerald-700 bg-emerald-50':'border-slate-300 bg-white')}><span className="h-5 w-5 rounded-full border border-slate-300" style={{backgroundColor:hex}}/>{name}</button>}):<p className="text-sm text-slate-500">Colour options will appear when added in Admin Dashboard.</p>}</div></section>
+      <section id="colours" className="scroll-mt-36 border-t border-slate-200 py-10"><ColourGallery title={car.brand+" "+car.name+" Colours"} colors={colors} images={colorImages} fallbackImage={car.image_url || gallery[0]} /></section>
       <section id="offers" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Offers</h2><div className="mt-4 rounded-xl border border-slate-200 bg-white p-5"><p className="font-semibold">Get the latest {car.name} offers</p><p className="mt-1 text-sm text-slate-500">Contact us to request current dealer offers and availability.</p><a href="#dealer-inquiry" className="mt-4 inline-block rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-bold text-white">Get Offers</a></div></section>
       <section id="expert-opinion" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Expert Opinion</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{car.expert_opinion||car.description||'Expert review will be updated soon.'}</p></section>
       <section id="features" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Features</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(car.features||[]).map((f,i)=><div key={i} className="rounded-lg border border-slate-200 bg-white p-4 text-sm">✓ {f}</div>)}</div></section>
@@ -123,4 +122,50 @@ function DealerForm({ carName, carId, city }) {
       <button type="submit" disabled={busy} className="btn-showcardetail w-full">{busy ? "Submitting…" : "Submit Inquiry"}</button>
     </form>
   );
+}
+
+function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
+  const entries = colors.map((item, index) => {
+    const name = typeof item === "string" ? item.trim() : String(item?.name || "").trim();
+    if (!name) return null;
+    const image = (typeof item === "object" && item?.image_url) || images?.[name] || fallbackImage || "";
+    const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
+    return { name, image, hex, index };
+  }).filter(Boolean);
+  const [selected, setSelected] = React.useState(0);
+  useEffect(() => setSelected(0), [title, colors.length]);
+  const active = entries[selected];
+  return <div>
+    <h2 className="text-2xl font-bold">{title}</h2>
+    {entries.length ? <>
+      <p className="mt-2 text-base text-slate-600">{title.replace(/ Colours$/, "")} is offered in {entries.length} colour{entries.length===1?"":"s"}, including {entries.map(x=>x.name).join(", ")}.</p>
+      <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="relative flex min-h-[280px] items-center justify-center bg-white p-5 sm:min-h-[390px] sm:p-8">
+          {active?.image ? <img src={active.image} alt={title+" - "+active.name} className="max-h-[360px] w-full object-contain" /> : <p className="text-sm text-slate-500">Add a vehicle image in Admin Dashboard to preview colours.</p>}
+        </div>
+        <div className="bg-slate-50 px-4 py-6 text-center sm:px-8">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {entries.map((entry, i)=><button key={entry.name+i} type="button" aria-label={entry.name} title={entry.name} onClick={()=>setSelected(i)} className={"flex h-11 w-11 items-center justify-center rounded-xl border bg-white shadow-sm "+(selected===i?"border-slate-500 ring-2 ring-slate-300":"border-slate-200")}>
+              <span className="h-8 w-8 rounded-lg border border-black/10" style={{backgroundColor:entry.hex}}>{selected===i?<span className="grid h-full place-items-center text-slate-700">✓</span>:null}</span>
+            </button>)}
+          </div>
+          <p className="mt-4 text-lg font-medium text-slate-800">{active?.name}</p>
+        </div>
+      </div>
+    </> : <p className="mt-2 text-sm text-slate-500">Colour options will appear when added in Admin Dashboard.</p>}
+  </div>;
+}
+
+function colourHex(name) {
+  const value=String(name||"").toLowerCase();
+  if (/white|pearl|ivory/.test(value)) return "#f8f8f5";
+  if (/silver|grey|gray|beige/.test(value)) return /silver/.test(value)?"#cbd0d5":/beige/.test(value)?"#c8b99f":"#858585";
+  if (/red|maroon/.test(value)) return "#c91520";
+  if (/blue/.test(value)) return "#24558b";
+  if (/black/.test(value)) return "#202124";
+  if (/green/.test(value)) return "#3f7654";
+  if (/orange/.test(value)) return "#ed8127";
+  if (/brown/.test(value)) return "#795548";
+  if (/yellow|gold/.test(value)) return "#d6b64c";
+  return "#d1d5db";
 }
