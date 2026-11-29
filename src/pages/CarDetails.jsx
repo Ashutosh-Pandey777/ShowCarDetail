@@ -23,7 +23,7 @@ export default function CarDetails() {
   const colourLabel=item=>typeof item==="string"?item.trim():String(item?.name||"").trim();
   const modelColors=Array.isArray(car.colors)?car.colors:[];
   const colors=modelColors.length?modelColors:variantColors.filter((item,index,list)=>colourLabel(item)&&list.findIndex(x=>colourLabel(x).toLowerCase()===colourLabel(item).toLowerCase())===index);
-  const colorImages=car.color_images||car.colorImages||{};
+  const colorImages={...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
   const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
@@ -133,7 +133,7 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
   const entries = colors.map((item, index) => {
     const name = typeof item === "string" ? item.trim() : String(item?.name || "").trim();
     if (!name) return null;
-    const image = (typeof item === "object" && item?.image_url) || images?.[name] || fallbackImage || "";
+    const image = (typeof item === "object" && item?.image_url) || images?.[name] || images?.[name.toLowerCase()] || fallbackImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
     return { name, image, hex, index };
   }).filter(Boolean);
