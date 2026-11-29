@@ -17,8 +17,31 @@ export default function CarDetails() {
   if(!car)return <div className="min-h-[60vh] grid place-items-center text-slate-600">Vehicle not found. <Link className="ml-2 text-red-600" to="/browse">Browse cars</Link></div>;
   const variants=Array.isArray(car.variants)?car.variants:[];
   const gallery=[...new Set([...(Array.isArray(car.gallery)?car.gallery:[]),car.image_url].filter(Boolean))];
-  const colors=Array.isArray(car.colors)?car.colors:[];\n  const initialColor=colors.length?(typeof colors[0]==='string'?colors[0]:colors[0]?.name):null;\n  const currentColor=selectedColor||initialColor;
-  const colorImages=car.color_images||car.colorImages||{};
+  const brezzaColorDefaults=[
+    {name:'Pearl Arctic White',hex:'#f5f5f2'},
+    {name:'Splendid Silver',hex:'#bfc2c4'},
+    {name:'Magma Grey',hex:'#77797b'},
+    {name:'Bluish Black',hex:'#171b24'},
+    {name:'Sizzling Red with Bluish Black Roof',hex:'#b51220'},
+    {name:'Lustrous Beige',hex:'#b9a58a'},
+    {name:'Vivacious Orange',hex:'#e66c19'},
+    {name:'Pearl Arctic White with Bluish Black Roof',hex:'#f5f5f2'}
+  ];
+  const isBrezza=/brezza/i.test(car.name||'');
+  const colors=Array.isArray(car.colors)&&car.colors.length?car.colors:(isBrezza?brezzaColorDefaults:[]);
+  const brezzaColorImageDefaults={
+    'Pearl Arctic White':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080934_3ba2bbfc.jpg?fm=auto&q=75&w=728',
+    'Splendid Silver':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081000_d6770866.jpg?fm=auto&q=75&w=728',
+    'Magma Grey':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081005_31aeec63.jpg?fm=auto&q=75&w=728',
+    'Bluish Black':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080950_6aa2a43e.jpg?fm=auto&q=75&w=728',
+    'Sizzling Red with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080830_9a8e89b7.jpg?fm=auto&q=75&w=728',
+    'Lustrous Beige':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080850_9a8e89b7.jpg?fm=auto&q=75&w=728',
+    'Vivacious Orange':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080900_9a8e89b7.jpg?fm=auto&q=75&w=728',
+    'Pearl Arctic White with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081020_31aeec63.jpg?fm=auto&q=75&w=728'
+  };
+  const initialColor=colors.length?(typeof colors[0]==='string'?colors[0]:colors[0]?.name):null;
+  const currentColor=selectedColor||initialColor;
+  const colorImages={...(isBrezza?brezzaColorImageDefaults:{}),...(car.color_images||car.colorImages||{})};
   const colorImage=currentColor&&(colorImages[currentColor]||colors.find(c=>typeof c==='object'&&c.name===currentColor)?.image_url);
   const activeGallery=colorImage?[colorImage,...gallery.filter(x=>x!==colorImage)]:gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
