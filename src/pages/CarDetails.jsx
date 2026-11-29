@@ -17,7 +17,12 @@ export default function CarDetails() {
   if(!car)return <div className="min-h-[60vh] grid place-items-center text-slate-600">Vehicle not found. <Link className="ml-2 text-red-600" to="/browse">Browse cars</Link></div>;
   const variants=Array.isArray(car.variants)?car.variants:[];
   const gallery=[...new Set([...(Array.isArray(car.gallery)?car.gallery:[]),car.image_url].filter(Boolean))];
-  const colors=Array.isArray(car.colors)?car.colors:[];
+  // Prefer model-level colours; if none are configured, collect unique colours
+  // from its variants so the model Colours section is not left empty.
+  const variantColors=variants.flatMap(v=>Array.isArray(v.colors)?v.colors:[]);
+  const colourLabel=item=>typeof item==="string"?item.trim():String(item?.name||"").trim();
+  const modelColors=Array.isArray(car.colors)?car.colors:[];
+  const colors=modelColors.length?modelColors:variantColors.filter((item,index,list)=>colourLabel(item)&&list.findIndex(x=>colourLabel(x).toLowerCase()===colourLabel(item).toLowerCase())===index);
   const colorImages=car.color_images||car.colorImages||{};
   const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
