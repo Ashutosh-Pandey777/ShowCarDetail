@@ -17,35 +17,12 @@ export default function CarDetails() {
   if(!car)return <div className="min-h-[60vh] grid place-items-center text-slate-600">Vehicle not found. <Link className="ml-2 text-red-600" to="/browse">Browse cars</Link></div>;
   const variants=Array.isArray(car.variants)?car.variants:[];
   const gallery=[...new Set([...(Array.isArray(car.gallery)?car.gallery:[]),car.image_url].filter(Boolean))];
-  const brezzaColorDefaults=[
-    {name:'Pearl Arctic White',hex:'#f5f5f2'},
-    {name:'Splendid Silver',hex:'#bfc2c4'},
-    {name:'Magma Grey',hex:'#77797b'},
-    {name:'Bluish Black',hex:'#171b24'},
-    {name:'Sizzling Red with Bluish Black Roof',hex:'#b51220'},
-    {name:'Lustrous Beige',hex:'#b9a58a'},
-    {name:'Vivacious Orange',hex:'#e66c19'},
-    {name:'Pearl Arctic White with Bluish Black Roof',hex:'#f5f5f2'}
-  ];
-  const isBrezza=/brezza/i.test(car.name||'');
-  const colors=Array.isArray(car.colors)&&car.colors.length?car.colors:(isBrezza?brezzaColorDefaults:[]);
-  const brezzaColorImageDefaults={
-    'Pearl Arctic White':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080934_3ba2bbfc.jpg?fm=auto&q=75&w=728',
-    'Splendid Silver':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081000_d6770866.jpg?fm=auto&q=75&w=728',
-    'Magma Grey':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081005_31aeec63.jpg?fm=auto&q=75&w=728',
-    'Bluish Black':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080950_6aa2a43e.jpg?fm=auto&q=75&w=728',
-    'Sizzling Red':'https://www.v3cars.com/media/model-imgs/007242Sizzling%20Red.webp',
-    'Sizzling Red with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080830_9a8e89b7.jpg?fm=auto&q=75&w=728',
-    'Lustrous Beige':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080928_f1c6a9f7.jpg?fm=auto&q=75&w=728',
-    'Vivacious Orange':'https://asset.autocarindia.com/static/image-galleries/images/20260725_080942_03b77669.jpg?fm=auto&q=75&w=728',
-    'Lustrous Beige with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081024_3ce206da.jpg?fm=auto&q=75&w=728',
-    'Pearl Arctic White with Bluish Black Roof':'https://asset.autocarindia.com/static/image-galleries/images/20260725_081029_36f0fcf1.jpg?fm=auto&q=75&w=728'
-  };
+  // Model colours and matching images are configured only in Admin Dashboard.
+  const colors=Array.isArray(car.colors)?car.colors:[];
   const initialColor=colors.length?(typeof colors[0]==='string'?colors[0]:colors[0]?.name):null;
   const currentColor=selectedColor||initialColor;
-  const colorImages={...(isBrezza?brezzaColorImageDefaults:{}),...(car.color_images||car.colorImages||{})};
+  const colorImages=car.color_images||car.colorImages||{};
   const colorImage=currentColor&&(colorImages[currentColor]||colors.find(c=>typeof c==='object'&&c.name===currentColor)?.image_url);
-  const activeGallery=colorImage?[colorImage,...gallery.filter(x=>x!==colorImage)]:gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
   const specLabels=[...new Set(chosen.flatMap(v=>(v.specifications||[]).flatMap(s=>(s.items||[]).map(x=>x.label).filter(Boolean))))];
@@ -74,9 +51,7 @@ export default function CarDetails() {
         <p className="mt-1 text-sm text-slate-600">{car.name} is offered in {colors.length||0} colours{colors.length?' — choose a colour to see the matching car image.':'. Colour options will appear after they are added in Admin Dashboard.'}</p>
         {colors.length>0&&<div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <div className="relative flex min-h-[260px] items-center justify-center bg-white p-4 sm:min-h-[430px] sm:p-8">
-            <CarPhoto car={{...car,image_url:colorImage||car.image_url}} alt={car.name+' '+(selectedColor||'')} className="h-full max-h-[420px] w-full object-contain"/>
-            {colorImage&&<span className="absolute bottom-3 left-3 rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white"> {selectedColor} image</span>}
-            {!colorImage&&<span className="absolute bottom-3 left-3 rounded-md bg-slate-600/80 px-3 py-1.5 text-xs font-semibold text-white">Image for another variant</span>}
+            {colorImage ? <CarPhoto car={{...car,image_url:colorImage}} alt={car.name+' '+(selectedColor||'')} className="h-full max-h-[420px] w-full object-contain"/> : <div className="px-6 text-center text-sm text-slate-500">Is colour ki matching image Admin Dashboard mein add nahi ki gayi hai.</div>}
           </div>
           <div className="bg-slate-50 px-4 py-6 text-center sm:px-8">
             <div className="flex flex-wrap justify-center gap-4">{colors.map((c,i)=>{const name=typeof c==='string'?c:c.name||'Colour '+(i+1);const fallback=({white:'#f8fafc',silver:'#cbd5e1',grey:'#858585',gray:'#858585',red:'#c41220',blue:'#2563eb',black:'#171717',brown:'#795548',orange:'#ea580c',green:'#15803d',yellow:'#eab308'});const hex=(typeof c==='object'&&(c.hex||c.color))||Object.entries(fallback).find(([k])=>name.toLowerCase().includes(k))?.[1]||'#9ca3af';const active=(selectedColor|| (typeof colors[0]==='string'?colors[0]:colors[0]?.name))===name;return <button key={name+i} type="button" title={name} aria-label={'Show '+name+' car image'} onClick={()=>{setSelectedColor(name);setActiveImg(0)}} className={'flex h-11 w-11 items-center justify-center rounded-xl border shadow-sm transition '+(active?'border-slate-700 bg-white ring-2 ring-slate-300':'border-slate-300 bg-white hover:scale-105')}><span className="h-8 w-8 rounded-lg border border-black/10" style={{backgroundColor:hex}}>{active&&<span className="grid h-full place-items-center text-lg text-slate-700">✓</span>}</span></button>})}</div>
