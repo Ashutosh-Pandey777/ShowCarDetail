@@ -8,260 +8,53 @@ import EMICalculator from '@/components/EMICalculator';
 
 export default function CarDetails() {
   const { id } = useParams();
-  const [car, setCar] = useState(null);
-  const [similar, setSimilar] = useState([]);
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeImg, setActiveImg] = useState(0);
-  const [tab, setTab] = useState('specs');
-
-  useEffect(() => {
-    setLoading(true);
-    base44.entities.Car.get(id)
-      .then(c => {
-        setCar(c);
-        setActiveImg(0);
-        if (c?.brand) {
-          base44.entities.Car.filter({ brand: c.brand }, '-created_date', 8)
-            .then(r => setSimilar(r.filter(x => x.id !== c.id).slice(0, 4)))
-            .catch(() => {});
-        }
-        base44.entities.Review.filter({ car_name: c?.name }, '-created_date', 5)
-          .then(setReviews).catch(() => {});
-      })
-      .catch(() => setCar(null))
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  if (loading) return <div className="min-h-[60vh] flex items-center justify-center"><div className="w-8 h-8 border-2 border-muted border-t-primary rounded-full animate-spin" /></div>;
-  if (!car) return <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4"><p className="text-muted-foreground">Vehicle not found.</p><Link to="/browse" className="btn-showcardetail">Browse all</Link></div>;
-
-  const gallery = [...new Set([...(Array.isArray(car.gallery) ? car.gallery : []), car.image_url].filter(Boolean))];
-  const displayPrice = Number(car.price || 0);
-  const isUsed = String(car.condition || car.listing_type || '').toLowerCase() === 'used';
-  const variantSpecRows = (car.variants || []).flatMap(v => (v.specifications || []).flatMap(section =>
-    (section.items || []).map(item => ({ label: item.label, variant: v.name, value: item.value }))
-  ));
-  const variantSpecLabels = [...new Set(variantSpecRows.map(row => row.label).filter(Boolean))];
-
-  return (
-    <div className="bg-obsidian">
-      {/* Breadcrumb */}
-      <div className="max-w-chassis mx-auto px-4 sm:px-6 py-4 flex items-center gap-2 text-xs font-mono-data uppercase tracking-widest text-muted-foreground">
-        <Link to="/" className="hover:text-primary">Home</Link><ChevronRight className="w-3 h-3" />
-        <Link to={`/brand/${car.brand_slug}`} className="hover:text-primary">{car.brand}</Link><ChevronRight className="w-3 h-3" />
-        <span className="text-foreground">{car.name}</span>
-      </div>
-
-      {/* Gallery + Summary */}
-      <section className="max-w-chassis mx-auto px-4 sm:px-6 grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <div className="relative aspect-[16/10] bg-gunmetal overflow-hidden border border-hairline">
-            <CarPhoto car={{...car,image_url:gallery[activeImg]||car.image_url}} alt={car.name} className="w-full h-full object-cover" />
-            {car.tags?.map(t => <span key={t} className="absolute top-4 left-4 chip bg-obsidian/70 backdrop-blur">{t}</span>)}
-          </div>
-          {gallery.length > 1 && (
-            <div className="flex gap-2 mt-2 overflow-x-auto scrollbar-thin">
-              {gallery.map((g, i) => (
-                <button key={i} onClick={() => setActiveImg(i)} className={`relative shrink-0 w-24 aspect-[4/3] border-2 overflow-hidden ${activeImg === i ? 'border-primary' : 'border-hairline'}`}>
-                  <CarPhoto car={{...car,image_url:g}} alt={car.name} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Summary */}
-        <div className="bg-card border border-hairline p-6">
-          <div className="flex items-center gap-2"><p className="text-xs font-mono-data uppercase tracking-widest text-primary">{car.brand}</p>{isUsed && <span className="chip border-amber-400/40 text-amber-300">Used Car</span>}</div>
-          <h1 className="font-heading text-3xl font-bold mt-1">{car.name}</h1>
-          <div className="flex items-center gap-2 mt-2">
-            <div className="flex">{Array.from({ length: 5 }).map((_,i) => <Star key={i} className={`w-4 h-4 ${i < (car.safety_rating||4) ? 'text-primary fill-primary' : 'text-muted-foreground/30'}`} />)}</div>
-            <span className="text-xs text-muted-foreground">Safety {car.safety_rating}/5</span>
-          </div>
-
-          <div className="mt-5 pt-5 border-t border-hairline">
-            <p className="text-xs font-mono-data uppercase tracking-widest text-muted-foreground">{isUsed ? "Asking Price" : "Ex-showroom"}</p>
-            <p className="font-mono-data text-3xl font-bold text-primary">₹{(displayPrice/100000).toFixed(2)}<span className="text-lg">L</span></p>
-            {!isUsed && car.on_road_price ? <p className="text-xs text-muted-foreground mt-1">On-road ≈ ₹{(car.on_road_price/100000).toFixed(2)}L</p> : isUsed && <p className="text-xs text-muted-foreground mt-1">Used vehicle · Verify condition and documents with seller</p> }
-          </div>
-
-          <div className="mt-5 grid grid-cols-4 gap-2">
-            <MiniSpec icon={Fuel} label={car.fuel_type} />
-            <MiniSpec icon={Gauge} label={car.mileage} />
-            <MiniSpec icon={Cog} label={car.transmission} />
-            <MiniSpec icon={Users} label={`${car.seating}p`} />
-          </div>
-
-          <div className="mt-5 space-y-2">
-            <a href="#dealer-inquiry" className="btn-showcardetail w-full">Get Best Offer</a>
-            <div className="grid grid-cols-2 gap-2">
-              <Link to="/compare" className="btn-ghost"><GitCompare className="w-4 h-4" /> Compare</Link>
-              <button className="btn-ghost"><Download className="w-4 h-4" /> Brochure</button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button className="btn-ghost"><Heart className="w-4 h-4" /> Wishlist</button>
-              <button className="btn-ghost"><Share2 className="w-4 h-4" /> Share</button>
-            </div>
-          </div>
-        </div>
+  const [car,setCar]=useState(null),[similar,setSimilar]=useState([]),[reviews,setReviews]=useState([]),[loading,setLoading]=useState(true);
+  const [activeImg,setActiveImg]=useState(0),[activeTab,setActiveTab]=useState('Overview'),[fuelFilter,setFuelFilter]=useState('All'),[transFilter,setTransFilter]=useState('All');
+  const [selectedVariants,setSelectedVariants]=useState([]),[hideCommon,setHideCommon]=useState(false),[highlightDiff,setHighlightDiff]=useState(false),[selectedColor,setSelectedColor]=useState(null);
+  useEffect(()=>{let live=true;setLoading(true);base44.entities.Car.get(id).then(c=>{if(!live)return;setCar(c);setActiveImg(0);setSelectedVariants([]);setSelectedColor(null);if(c?.brand)base44.entities.Car.filter({brand:c.brand},'-created_date',8).then(rows=>live&&setSimilar(rows.filter(x=>x.id!==c.id).slice(0,4))).catch(()=>{});base44.entities.Review.filter({car_name:c?.name},'-created_date',5).then(rows=>live&&setReviews(rows)).catch(()=>{});}).catch(()=>live&&setCar(null)).finally(()=>live&&setLoading(false));return()=>{live=false}},[id]);
+  if(loading)return <div className="min-h-[60vh] grid place-items-center"><div className="h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-red-600"/></div>;
+  if(!car)return <div className="min-h-[60vh] grid place-items-center text-slate-600">Vehicle not found. <Link className="ml-2 text-red-600" to="/browse">Browse cars</Link></div>;
+  const variants=Array.isArray(car.variants)?car.variants:[];
+  const gallery=[...new Set([...(Array.isArray(car.gallery)?car.gallery:[]),car.image_url].filter(Boolean))];
+  const colors=Array.isArray(car.colors)?car.colors:[];
+  const colorImages=car.color_images||car.colorImages||{};
+  const colorImage=selectedColor&&(colorImages[selectedColor]||colors.find(c=>typeof c==='object'&&c.name===selectedColor)?.image_url);
+  const activeGallery=colorImage?[colorImage,...gallery.filter(x=>x!==colorImage)]:gallery;
+  const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
+  const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
+  const specLabels=[...new Set(chosen.flatMap(v=>(v.specifications||[]).flatMap(s=>(s.items||[]).map(x=>x.label).filter(Boolean))))];
+  const getSpec=(v,label)=>{const x=(v.specifications||[]).flatMap(s=>s.items||[]).find(x=>x.label===label);return x?.value||'—'};
+  const different=label=>new Set(chosen.map(v=>getSpec(v,label))).size>1;
+  const price=n=>Number(n)>0?'₹'+(Number(n)/100000).toFixed(2)+' Lakh':'Price on request';
+  const nav=['Overview','360° View','Variants','Offers','Expert Opinion','Similar Cars','Colours','Brochure','Specifications','Features','User Reviews'];
+  const scrollTo=name=>{setActiveTab(name);const target=document.getElementById(name==='Overview'?'overview':name==='Colours'?'colours':name==='User Reviews'?'reviews':name.toLowerCase().replaceAll(' ','-'));target?.scrollIntoView({behavior:'smooth',block:'start'});};
+  const toggleVariant=i=>setSelectedVariants(current=>current.includes(i)?current.filter(x=>x!==i):current.length<4?[...current,i]:current);
+  return <main className="min-h-screen bg-[#f7f8fa] text-slate-900">
+    <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+      <div className="mb-4 text-sm text-slate-500"><Link to="/">Home</Link> / <Link to={'/brand/'+(car.brand_slug||String(car.brand||'').toLowerCase().replace(/\\s+/g,'-'))}>{car.brand}</Link> / <span className="font-semibold text-slate-800">{car.name}</span></div>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold sm:text-3xl">{car.brand} {car.name}</h1><p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">{car.description||car.overview||('Explore '+car.brand+' '+car.name+' price, variants, specifications, features, colours and reviews.')}</p></div><div className="rounded-lg bg-white px-4 py-2 text-sm shadow-sm"><span className="font-bold text-emerald-700">★ {car.user_rating||car.rating||'—'}</span> <span className="text-slate-500">User Rating</span></div></div>
+      <nav className="sticky top-16 z-30 mt-5 flex gap-6 overflow-x-auto border-b border-slate-200 bg-white/95 px-2 shadow-sm backdrop-blur">{nav.map(n=><button key={n} onClick={()=>scrollTo(n)} className={'whitespace-nowrap border-b-2 px-1 py-4 text-sm '+(activeTab===n?'border-emerald-600 font-semibold text-emerald-700':'border-transparent text-slate-600 hover:text-slate-900')}>{n}</button>)}</nav>
+      <section id="overview" className="mt-5 grid gap-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:grid-cols-[1.15fr_1fr]">
+        <div><div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-slate-50"><CarPhoto car={{...car,image_url:activeGallery[activeImg]||car.image_url}} alt={car.name} className="h-full w-full object-contain"/>{activeGallery.length>1&&<><button onClick={()=>setActiveImg((activeImg-1+activeGallery.length)%activeGallery.length)} className="absolute left-3 rounded-full bg-white p-3 shadow">‹</button><button onClick={()=>setActiveImg((activeImg+1)%activeGallery.length)} className="absolute right-3 rounded-full bg-white p-3 shadow">›</button></>}</div><div className="mt-3 flex gap-2 overflow-x-auto">{activeGallery.map((src,i)=><button key={src+i} onClick={()=>setActiveImg(i)} className={'h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 '+(i===activeImg?'border-emerald-600':'border-slate-200')}><img src={src} alt="" className="h-full w-full object-contain"/></button>)}</div></div>
+        <div className="flex flex-col justify-center p-2 sm:p-5"><p className="text-sm font-semibold text-slate-500">{car.brand} {car.name} Price</p><h2 className="mt-2 text-3xl font-extrabold">{price(car.price)}</h2><p className="mt-1 text-sm text-slate-500">Ex-showroom price · On-road price may vary by city</p><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">{[[ 'Fuel',car.fuel_type],['Mileage',car.mileage],['Transmission',car.transmission],['Engine',car.engine]].map(([k,v])=><div key={k} className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">{k}</p><p className="mt-1 text-sm font-semibold">{v||'—'}</p></div>)}</div><div className="mt-5 rounded-xl bg-slate-50 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold">EMI Calculator</p><p className="mt-1 text-sm text-slate-600">Estimate monthly payments for your selected car</p></div><Link to="/emi" className="rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-700">Calculate EMI</Link></div></div><a href="#dealer-inquiry" className="mt-5 rounded-lg bg-orange-600 px-5 py-3 text-center font-bold text-white hover:bg-orange-700">Get Best Offers</a><div className="mt-3 flex flex-wrap gap-3 text-sm"><Link to="/compare" className="font-semibold text-sky-700">Compare Cars</Link><button onClick={()=>navigator.clipboard?.writeText(window.location.href)} className="text-slate-600">Share</button></div></div>
       </section>
-
-      {/* Sticky Sub-nav */}
-      <nav className="sticky top-16 z-30 bg-obsidian/90 backdrop-blur-xl border-y border-hairline mt-10">
-        <div className="max-w-chassis mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto scrollbar-thin">
-          {[['specs','Specifications'],['features','Features'],['variants','Variants'],['emi','EMI'],['reviews','Reviews'],['similar','Similar']].map(([k,l]) => (
-            <button key={k} onClick={() => { setTab(k); document.getElementById(k)?.scrollIntoView({behavior:'smooth', block:'start'}); }} className={`px-5 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${tab===k ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>{l}</button>
-          ))}
-        </div>
-      </nav>
-
-      {/* Specs */}
-      <section id="specs" className="max-w-chassis mx-auto px-4 sm:px-6 py-12">
-        <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Technical Blueprint</div>
-        <h2 className="font-heading text-2xl font-bold mb-8">Specifications</h2>
-        {Array.isArray(car.specifications) && car.specifications.length > 0 ? (
-          <div className="space-y-6">
-            {car.specifications.map((group, groupIndex) => (
-              <div key={groupIndex} className="overflow-hidden rounded-xl border border-hairline bg-card">
-                <h3 className="border-b border-hairline px-5 py-4 font-heading text-lg font-semibold">{group.section}</h3>
-                <div className="divide-y divide-hairline">
-                  {(group.items || []).filter(item => item.label || item.value).map((item, itemIndex) => (
-                    <div key={itemIndex} className="grid gap-1 px-5 py-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-5">
-                      <span className="text-sm text-muted-foreground">{item.label || "Specification"}</span>
-                      <span className="whitespace-pre-wrap text-sm font-medium text-foreground">{item.value || "—"}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-hairline">
-            <SpecBlock icon={Fuel} label="Fuel Type" value={car.fuel_type} />
-            <SpecBlock icon={Gauge} label="Mileage" value={car.mileage} />
-            <SpecBlock icon={Cog} label="Transmission" value={car.transmission} />
-            <SpecBlock icon={Users} label="Seating" value={`${car.seating} persons`} />
-            <SpecBlock icon={Zap} label="Engine" value={car.engine} />
-            <SpecBlock icon={Zap} label="Power" value={car.power} />
-            <SpecBlock icon={Zap} label="Torque" value={car.torque} />
-            <SpecBlock icon={Ruler} label="Boot Space" value={car.boot_space} />
-            {car.fuel_type === 'Electric' && <SpecBlock icon={Zap} label="Range" value={`${car.range_km} km`} />}
-            <SpecBlock icon={Shield} label="Safety Rating" value={`${car.safety_rating}/5`} />
-          </div>
-        )}
+      <section id="variants" className="scroll-mt-36 py-10"><div className="mb-4"><h2 className="text-2xl font-bold">{car.brand} {car.name} Variants</h2><p className="mt-1 text-sm text-slate-600">{variants.length} variants available. Select variants to compare their prices and specifications.</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm"><div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-4"><span className="mr-2 text-sm font-semibold">Filter by:</span>{['All',...new Set(variants.map(v=>v.fuel_type).filter(Boolean))].map(f=><button key={f} onClick={()=>setFuelFilter(f)} className={'rounded-full border px-4 py-2 text-sm '+(fuelFilter===f?'border-emerald-700 bg-emerald-50 text-emerald-800':'border-slate-300 bg-white')}>{f}</button>)}<span className="ml-2 text-sm font-semibold">Transmission:</span>{['All','Manual','Automatic'].map(t=><button key={t} onClick={()=>setTransFilter(t)} className={'rounded-full border px-3 py-2 text-sm '+(transFilter===t?'border-emerald-700 bg-emerald-50 text-emerald-800':'border-slate-300 bg-white')}>{t}</button>)}</div>
+        {filteredVariants.length?filteredVariants.map(v=>{const index=variants.indexOf(v);return <div key={index} className="border-b border-slate-100 p-4 last:border-0"><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-bold text-sky-700">{v.name}</h3><p className="mt-1 text-sm text-slate-500">{[v.fuel_type,v.transmission,v.mileage,v.engine].filter(Boolean).join(' · ')}</p></div><div className="text-right"><p className="font-bold">{price(v.price)}</p><p className="text-xs text-slate-500">Ex-showroom</p></div></div><div className="mt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-600">{(v.specifications||[]).flatMap(s=>s.items||[]).slice(0,5).map(x=>x.label+': '+x.value).join(' · ')}</p><label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={selectedVariants.includes(index)} onChange={()=>toggleVariant(index)} className="h-4 w-4 accent-emerald-700"/> Add to Compare</label></div></div>}) : <p className="p-8 text-center text-sm text-slate-500">No variants match these filters.</p>}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-900">{selectedVariants.length} of 4 variants selected</p><button disabled={selectedVariants.length<2} onClick={()=>document.getElementById('variant-comparison')?.scrollIntoView({behavior:'smooth'})} className="rounded-lg bg-orange-600 px-6 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Compare Selected Variants</button></div></div>
       </section>
-
-
-      {/* Model Variants */}
-      <section id="variants" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-        <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Choose your variant</div>
-        <h2 className="font-heading text-2xl font-bold mb-6">{car.brand} {car.name} Variants</h2>
-        {Array.isArray(car.variants) && car.variants.length > 0 ? (
-          <div className="space-y-5">
-            <div className="overflow-x-auto rounded-xl border border-hairline">
-              <table className="w-full min-w-[620px] text-sm">
-                <thead className="bg-secondary"><tr><th className="p-3 text-left">Variant</th><th className="p-3 text-left">Price</th><th className="p-3 text-left">Fuel</th><th className="p-3 text-left">Transmission</th><th className="p-3 text-left">Mileage</th></tr></thead>
-                <tbody>{car.variants.map((v,i)=><tr key={i} className="border-t border-hairline"><td className="p-3 font-semibold">{v.name}</td><td className="p-3">₹{Number(v.price||0).toLocaleString("en-IN")}</td><td className="p-3">{v.fuel_type||"—"}</td><td className="p-3">{v.transmission||"—"}</td><td className="p-3">{v.mileage||"—"}</td></tr>)}</tbody>
-              </table>
-            </div>
-            <h3 className="font-heading text-lg font-semibold">Compare Variants</h3>
-            <div className="grid gap-3 md:grid-cols-2">{car.variants.map((v,i)=><article key={i} className="rounded-xl border border-hairline bg-card p-4"><h4 className="font-semibold">{v.name}</h4><p className="mt-1 text-lg font-bold text-primary">₹{Number(v.price||0).toLocaleString("en-IN")}</p><p className="mt-2 text-sm text-muted-foreground">{[v.fuel_type,v.transmission,v.mileage,v.engine].filter(Boolean).join(" · ")}</p></article>)}</div>
-            {variantSpecLabels.length > 0 && (
-              <div className="overflow-x-auto rounded-xl border border-hairline">
-                <h3 className="border-b border-hairline p-4 font-heading text-lg font-semibold">Detailed Specification Comparison</h3>
-                <table className="w-full min-w-[620px] text-sm">
-                  <thead className="bg-secondary"><tr><th className="p-3 text-left">Specification</th>{car.variants.map((v,i)=><th key={i} className="p-3 text-left">{v.name}</th>)}</tr></thead>
-                  <tbody>{variantSpecLabels.map(label=><tr key={label} className="border-t border-hairline"><td className="p-3 font-medium">{label}</td>{car.variants.map((v,i)=>{const found=(v.specifications||[]).flatMap(s=>s.items||[]).find(item=>item.label===label);return <td key={i} className="p-3">{found?.value || "—"}</td>;})}</tr>)}</tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        ) : <p className="text-sm text-muted-foreground">Variants will appear here after adding them in Admin Dashboard → Car Specifications.</p>}
-      </section>
-
-      {/* Features */}
-      <section id="features" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-        <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Equipment</div>
-        <h2 className="font-heading text-2xl font-bold mb-8">Key Features</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {(car.features||[]).map(f => (
-            <div key={f} className="flex items-center gap-3 bg-card border border-hairline p-4">
-              <Check className="w-4 h-4 text-primary shrink-0" />
-              <span className="text-sm">{f}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Colors */}
-      {car.colors?.length > 0 && (
-        <section className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-          <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Palette</div>
-          <h2 className="font-heading text-2xl font-bold mb-6">Color Options</h2>
-          <div className="flex flex-wrap gap-3">
-            {car.colors.map(c => (
-              <div key={c} className="flex items-center gap-3 bg-card border border-hairline px-4 py-3">
-                <span className="w-5 h-5 rounded-full border border-hairline" style={{ backgroundColor: c.toLowerCase() }} />
-                <span className="text-sm">{c}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* EMI */}
-      <section id="emi" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-        <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Finance</div>
-        <h2 className="font-heading text-2xl font-bold mb-8">EMI Calculator</h2>
-        <div className="max-w-2xl"><EMICalculator price={car.price} /></div>
-      </section>
-
-      {/* Dealer Inquiry */}
-      <section id="dealer-inquiry" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-        <div className="grid lg:grid-cols-2 gap-8">
-          <div>
-            <div className="section-label mb-3"><span className="w-8 h-px bg-primary" />Dealer Inquiry</div>
-            <h2 className="font-heading text-2xl font-bold mb-3">Request a test drive</h2>
-            <p className="text-muted-foreground mb-6">Connect with an authorized dealer near you. Receive a personalized offer within 24 hours.</p>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="w-4 h-4 text-primary" /> Available in {car.city || 'all major cities'}</div>
-          </div>
-          <DealerForm carName={car.name} carId={car.id} city={car.city} />
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section id="reviews" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-        <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Verdicts</div>
-        <h2 className="font-heading text-2xl font-bold mb-8">Reviews</h2>
-        {reviews.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No reviews yet. Be the first to share your verdict.</p>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-4">
-            {reviews.map(r => <ReviewCard key={r.id} r={r} />)}
-          </div>
-        )}
-      </section>
-
-      {/* Similar */}
-      {similar.length > 0 && (
-        <section id="similar" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
-          <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Adjacent</div>
-          <h2 className="font-heading text-2xl font-bold mb-8">Similar Vehicles</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {similar.map(c => <CarCard key={c.id} car={c} />)}
-          </div>
-        </section>
-      )}
-
-      {/* JSON-LD */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        '@context':'https://schema.org/','@type':'Car', name: `${car.brand} ${car.name}`, brand: car.brand,
-        vehicleConfiguration: car.body_type, fuelType: car.fuel_type, vehicleTransmission: car.transmission,
-        offers: { '@type':'Offer', priceCurrency:'INR', price: car.price }
-      })}} />
+      {chosen.length>=2&&<section id="variant-comparison" className="scroll-mt-36 py-8"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">Compare {car.name} Variants</h2><p className="text-sm text-slate-500">Side-by-side comparison of selected variants</p></div><button onClick={()=>setSelectedVariants([])} className="text-sm font-semibold text-red-600">Clear selection</button></div><div className="overflow-x-auto rounded-xl border border-slate-200 bg-white"><div className="flex flex-wrap gap-5 border-b border-slate-200 bg-slate-50 p-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={hideCommon} onChange={e=>setHideCommon(e.target.checked)}/> Hide common features</label><label className="flex items-center gap-2"><input type="checkbox" checked={highlightDiff} onChange={e=>setHighlightDiff(e.target.checked)}/> Highlight differences</label></div><table className="w-full min-w-[700px] text-sm"><thead><tr><th className="w-44 bg-slate-50 p-4 text-left">Specification</th>{chosen.map((v,i)=><th key={i} className="border-l border-slate-200 p-4 text-left"><p className="font-bold">{car.brand} {car.name}</p><p className="mt-1 text-sky-700">{v.name}</p><p className="mt-2">{price(v.price)}</p><button onClick={()=>toggleVariant(variants.indexOf(v))} className="mt-2 text-xs text-red-600">Remove</button></th>)}</tr></thead><tbody>{[['Fuel Type',v=>v.fuel_type],['Transmission',v=>v.transmission],['Mileage',v=>v.mileage],['Engine',v=>v.engine],['Power',v=>v.power],['Torque',v=>v.torque],...specLabels.map(label=>[label,v=>getSpec(v,label)])].filter(([label,get])=>!(hideCommon&&!different(label))).map(([label,get])=>{const diff=different(label);return <tr key={label} className="border-t border-slate-100"><th className="bg-slate-50 p-4 text-left font-semibold">{label}</th>{chosen.map((v,i)=><td key={i} className={'border-l border-slate-100 p-4 '+(highlightDiff&&diff?'bg-amber-50 font-bold':'')}>{get(v)||'—'}</td>)}</tr>})}</tbody></table></div></section>}
+      <section id="colours" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Colours</h2><p className="mt-1 text-sm text-slate-500">Choose a colour to preview its available image.</p><div className="mt-4 flex flex-wrap gap-3">{colors.length?colors.map((c,i)=>{const name=typeof c==='string'?c:c.name||'Colour '+(i+1);const hex=typeof c==='object'?c.hex||c.color:name;return <button key={name+i} onClick={()=>{setSelectedColor(name);setActiveImg(0)}} className={'flex items-center gap-2 rounded-full border px-4 py-2 text-sm '+(selectedColor===name?'border-emerald-700 bg-emerald-50':'border-slate-300 bg-white')}><span className="h-5 w-5 rounded-full border border-slate-300" style={{backgroundColor:hex}}/>{name}</button>}):<p className="text-sm text-slate-500">Colour options will appear when added in Admin Dashboard.</p>}</div></section>
+      <section id="offers" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Offers</h2><div className="mt-4 rounded-xl border border-slate-200 bg-white p-5"><p className="font-semibold">Get the latest {car.name} offers</p><p className="mt-1 text-sm text-slate-500">Contact us to request current dealer offers and availability.</p><a href="#dealer-inquiry" className="mt-4 inline-block rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-bold text-white">Get Offers</a></div></section>
+      <section id="expert-opinion" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Expert Opinion</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{car.expert_opinion||car.description||'Expert review will be updated soon.'}</p></section>
+      <section id="specifications" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="mb-5 text-2xl font-bold">Specifications</h2>{(car.specifications||[]).length?<div className="space-y-4">{car.specifications.map((s,i)=><div key={i} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><h3 className="bg-slate-50 p-4 font-bold">{s.section}</h3>{(s.items||[]).map((x,j)=><div key={j} className="grid grid-cols-2 border-t border-slate-100 p-3 text-sm"><span className="text-slate-500">{x.label}</span><span className="font-medium">{x.value||'—'}</span></div>)}</div>)}</div>:<p className="text-sm text-slate-500">Specifications will be updated soon.</p>}</section>
+      <section id="features" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Features</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{(car.features||[]).map((f,i)=><div key={i} className="rounded-lg border border-slate-200 bg-white p-4 text-sm">✓ {f}</div>)}</div></section>
+      <section id="brochure" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Brochure</h2>{car.brochure_url?<a href={car.brochure_url} target="_blank" rel="noreferrer" className="mt-3 inline-block rounded-lg border border-emerald-700 px-5 py-3 font-semibold text-emerald-700">Download Brochure</a>:<p className="mt-2 text-sm text-slate-500">Brochure will appear here after upload from Admin Dashboard.</p>}</section>
+      <section id="reviews" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">User Reviews</h2>{reviews.length?<div className="mt-4 grid gap-4 md:grid-cols-2">{reviews.map(r=><div key={r.id} className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex justify-between"><b>{r.author||'User'}</b><span className="text-amber-500">★ {r.rating||'—'}/5</span></div><p className="mt-3 text-sm text-slate-600">{r.comment||r.review||''}</p></div>)}</div>:<p className="mt-2 text-sm text-slate-500">No reviews yet. Be the first to share your experience.</p>}</section>
+      <section id="similar-cars" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Similar Cars</h2><div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{similar.map(c=><CarCard key={c.id} car={c}/>)}</div></section>
+      <section id="dealer-inquiry" className="scroll-mt-36 border-t border-slate-200 py-10"><h2 className="text-2xl font-bold">Request a Test Drive / Best Offer</h2><p className="mt-2 text-sm text-slate-500">Connect with us for {car.name} offers and availability in your city.</p><DealerForm carName={car.name} carId={car.id} city={car.city}/></section>
     </div>
-  );
+  </main>;
 }
 
 function MiniSpec({ icon: Icon, label }) {
