@@ -53,7 +53,7 @@ export default function ReviewManager() {
                 </span>
               </div>
               <div className="font-medium">{r.title}</div>
-              <div className="text-xs text-muted-foreground">{r.car_name} · by {r.author}</div>
+              <div className="text-xs text-muted-foreground">{r.brand} {r.car_name} · {r.generation || "Generation not set"} · {r.engine || "Engine"} · {r.transmission || "Transmission"} · {r.variant_name || "Variant not set"} · by {r.author}</div><div className="mt-1 line-clamp-2 text-xs text-muted-foreground">{r.body || r.comment}</div>
             </div>
             <div className="flex gap-1 shrink-0">
               <button onClick={() => setEditing({ ...r, pros: (r.pros || []).join(", "), cons: (r.cons || []).join(", ") })} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
