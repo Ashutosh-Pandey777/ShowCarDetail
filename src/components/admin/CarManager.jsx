@@ -44,7 +44,7 @@ export default function CarManager() {
       // If the admin uploads gallery photos but no cover photo, use the first
       // gallery photo as the vehicle's primary card image.
       if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
-    const { model_name, ...vehicleFields } = editing;
+    const { model_name, color_images_json, ...vehicleFields } = editing;
     const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
       price: Number(editing.price) || 0,
       on_road_price: Number(editing.on_road_price) || undefined,
