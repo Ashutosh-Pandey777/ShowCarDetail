@@ -116,18 +116,36 @@ export default function CarDetails() {
       <section id="specs" className="max-w-chassis mx-auto px-4 sm:px-6 py-12">
         <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Technical Blueprint</div>
         <h2 className="font-heading text-2xl font-bold mb-8">Specifications</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-hairline">
-          <SpecBlock icon={Fuel} label="Fuel Type" value={car.fuel_type} />
-          <SpecBlock icon={Gauge} label="Mileage" value={car.mileage} />
-          <SpecBlock icon={Cog} label="Transmission" value={car.transmission} />
-          <SpecBlock icon={Users} label="Seating" value={`${car.seating} persons`} />
-          <SpecBlock icon={Zap} label="Engine" value={car.engine} />
-          <SpecBlock icon={Zap} label="Power" value={car.power} />
-          <SpecBlock icon={Zap} label="Torque" value={car.torque} />
-          <SpecBlock icon={Ruler} label="Boot Space" value={car.boot_space} />
-          {car.fuel_type === 'Electric' && <SpecBlock icon={Zap} label="Range" value={`${car.range_km} km`} />}
-          <SpecBlock icon={Shield} label="Safety Rating" value={`${car.safety_rating}/5`} />
-        </div>
+        {Array.isArray(car.specifications) && car.specifications.length > 0 ? (
+          <div className="space-y-6">
+            {car.specifications.map((group, groupIndex) => (
+              <div key={groupIndex} className="overflow-hidden rounded-xl border border-hairline bg-card">
+                <h3 className="border-b border-hairline px-5 py-4 font-heading text-lg font-semibold">{group.section}</h3>
+                <div className="divide-y divide-hairline">
+                  {(group.items || []).filter(item => item.label || item.value).map((item, itemIndex) => (
+                    <div key={itemIndex} className="grid gap-1 px-5 py-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-5">
+                      <span className="text-sm text-muted-foreground">{item.label || "Specification"}</span>
+                      <span className="whitespace-pre-wrap text-sm font-medium text-foreground">{item.value || "—"}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-hairline">
+            <SpecBlock icon={Fuel} label="Fuel Type" value={car.fuel_type} />
+            <SpecBlock icon={Gauge} label="Mileage" value={car.mileage} />
+            <SpecBlock icon={Cog} label="Transmission" value={car.transmission} />
+            <SpecBlock icon={Users} label="Seating" value={`${car.seating} persons`} />
+            <SpecBlock icon={Zap} label="Engine" value={car.engine} />
+            <SpecBlock icon={Zap} label="Power" value={car.power} />
+            <SpecBlock icon={Zap} label="Torque" value={car.torque} />
+            <SpecBlock icon={Ruler} label="Boot Space" value={car.boot_space} />
+            {car.fuel_type === 'Electric' && <SpecBlock icon={Zap} label="Range" value={`${car.range_km} km`} />}
+            <SpecBlock icon={Shield} label="Safety Rating" value={`${car.safety_rating}/5`} />
+          </div>
+        )}
       </section>
 
       {/* Features */}
