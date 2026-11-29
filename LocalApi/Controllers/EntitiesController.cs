@@ -44,7 +44,21 @@ public class EntitiesController(AppDbContext db) : ControllerBase
     {
         if(!Allowed.Contains(entity))return NotFound();
         if(!PublicCreate.Contains(entity)&&!User.IsInRole("admin"))return Forbid();
-        var now=DateTime.UtcNow;var id=Guid.NewGuid();var node=data.DeepClone().AsObject();node["id"]=id.ToString();node["created_date"]=now.ToString("O");node["updated_date"]=now.ToString("O");
+        var now=DateTime.UtcNow;var id=Guid.NewGuid();var node=data.DeepClone().AsObject();
+        if(entity.Equals("Review",StringComparison.OrdinalIgnoreCase))
+        {
+            var author=node["author"]?.ToString()?.Trim()??"";
+            var carName=node["car_name"]?.ToString()?.Trim()??"";
+            var title=node["title"]?.ToString()?.Trim()??"";
+            var body=node["body"]?.ToString()?.Trim()??"";
+            if(string.IsNullOrWhiteSpace(author)||string.IsNullOrWhiteSpace(carName)||string.IsNullOrWhiteSpace(title)||body.Split(' ',StringSplitOptions.RemoveEmptyEntries).Length<30)
+                return BadRequest(new{message="Name, car, review title and at least 30 words are required."});
+            if(!int.TryParse(node["rating"]?.ToString(),out var rating)||rating<1||rating>5)
+                return BadRequest(new{message="A rating between 1 and 5 is required."});
+            node["type"]="User";
+            node["status"]="Published";
+        }
+        node["id"]=id.ToString();node["created_date"]=now.ToString("O");node["updated_date"]=now.ToString("O");
         var row=new EntityRecord{Id=id,EntityType=entity,Data=node.ToJsonString(),CreatedDate=now,UpdatedDate=now};db.EntityRecords.Add(row);await db.SaveChangesAsync();return Ok(ToNode(row));
     }
     [HttpPut("{id:guid}")][Authorize(Roles="admin")]
@@ -55,7 +69,7 @@ public class EntitiesController(AppDbContext db) : ControllerBase
     }
     [HttpDelete("{id:guid}")][Authorize(Roles="admin")]
     public async Task<IActionResult> Delete(string entity,Guid id){if(!Allowed.Contains(entity))return NotFound();var row=await db.EntityRecords.FirstOrDefaultAsync(x=>x.EntityType==entity&&x.Id==id);if(row is null)return NotFound();db.EntityRecords.Remove(row);await db.SaveChangesAsync();return NoContent();}
-    private static readonly HashSet<string> PublicCreate=new(StringComparer.OrdinalIgnoreCase){"Contact","Visit"};
+    private static readonly HashSet<string> PublicCreate=new(StringComparer.OrdinalIgnoreCase){"Contact","Visit","Review"};
     private static JsonObject ToNode(EntityRecord r){var n=JsonNode.Parse(r.Data)?.AsObject()??new JsonObject();n["id"]=r.Id.ToString();n["created_date"]=r.CreatedDate.ToString("O");n["updated_date"]=r.UpdatedDate.ToString("O");return n;}
     private static bool Matches(JsonObject x,string? filter){if(string.IsNullOrWhiteSpace(filter))return true;try{var f=JsonNode.Parse(filter)?.AsObject();if(f is null)return true;foreach(var kv in f)if(!JsonNode.DeepEquals(x[kv.Key],kv.Value))return false;return true;}catch{return true;}}
     private static string SortValue(JsonObject x,string field)=>x[field]?.ToJsonString()??"";
