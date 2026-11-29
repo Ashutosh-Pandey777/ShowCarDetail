@@ -5,7 +5,8 @@ import * as XLSX from "xlsx";
 
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const clone = value => JSON.parse(JSON.stringify(value || []));
-const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", specifications: [] });
+const withColourEditor = variant => ({ ...variant, colors_text: (Array.isArray(variant.colors) ? variant.colors : []).map(c => typeof c === "string" ? c : c?.name || "").filter(Boolean).join(", "), color_images_json: JSON.stringify(variant.color_images || {}, null, 2) });
+const emptyVariant = () => withColourEditor({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", colors: [], color_images: {}, specifications: [] });
 
 function downloadTemplate() {
   const workbook = XLSX.utils.book_new();
@@ -127,7 +128,7 @@ export default function CarSpecificationManager() {
     setCars(safe);
     if (!selectedId && safe.length) {
       setSelectedId(safe[0].id);
-      setVariants(clone(safe[0].variants));
+      setVariants(clone(safe[0].variants).map(withColourEditor));
     }
     return safe;
   };
@@ -140,7 +141,7 @@ export default function CarSpecificationManager() {
 
   const chooseCar = car => {
     setSelectedId(car.id);
-    setVariants(clone(car.variants));
+    setVariants(clone(car.variants).map(withColourEditor));
     setActiveVariant(0);
     setMessage("");
     setError("");
@@ -157,8 +158,20 @@ export default function CarSpecificationManager() {
     if (variants.some(v => !String(v.name || "").trim())) { setError("Har variant ka name required hai."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      await base44.entities.Car.update(selected.id, { variants });
-      setCars(current => current.map(car => car.id === selected.id ? { ...car, variants: clone(variants) } : car));
+      const savedVariants = variants.map(variant => {
+        let colorImages = {};
+        try {
+          colorImages = JSON.parse(variant.color_images_json || "{}");
+          if (!colorImages || Array.isArray(colorImages) || typeof colorImages !== "object") throw new Error();
+        } catch {
+          throw new Error("Variant " + variant.name + ": Colour image URLs ka JSON valid nahi hai.");
+        }
+        const { colors_text, color_images_json, ...fields } = variant;
+        return { ...fields, colors: String(colors_text || "").split(",").map(x => x.trim()).filter(Boolean), color_images: colorImages };
+      });
+      await base44.entities.Car.update(selected.id, { variants: savedVariants });
+      setVariants(savedVariants.map(withColourEditor));
+      setCars(current => current.map(car => car.id === selected.id ? { ...car, variants: clone(savedVariants) } : car));
       setMessage("Car variants and specifications saved successfully.");
     } catch (e) { setError(e.message || "Unable to save variants."); }
     finally { setSaving(false); }
@@ -208,6 +221,10 @@ export default function CarSpecificationManager() {
             <div className="flex items-center justify-between"><h4 className="font-semibold">{variants[activeVariant].name || "Variant Details"}</h4><button onClick={()=>removeVariant(activeVariant)} className="text-xs text-red-500"><Trash2 className="mr-1 inline h-4 w-4"/>Remove Variant</button></div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {["name","price","fuel_type","transmission","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({name:"Variant Name",price:"Price (₹)",fuel_type:"Fuel Type",transmission:"Transmission",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={variants[activeVariant][field] ?? ""} onChange={e=>updateVariant(activeVariant,{[field]:e.target.value})} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={variants[activeVariant].colors_text || ""} onChange={e=>updateVariant(activeVariant,{colors_text:e.target.value})} placeholder="Pearl Arctic White, Splendid Silver, Sizzling Red" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+              <label className="text-xs text-muted-foreground">Variant colour image URLs (JSON)<textarea rows={3} value={variants[activeVariant].color_images_json || "{}"} onChange={e=>updateVariant(activeVariant,{color_images_json:e.target.value})} placeholder={'{"Pearl Arctic White":"https://.../white.webp"}'} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
             </div>
             <div className="flex items-center justify-between"><h4 className="font-semibold">Variant Specifications</h4><button onClick={()=>addSection(activeVariant)} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Section</button></div>
             {(variants[activeVariant].specifications||[]).map((section,si)=><div key={si} className="rounded-lg border border-hairline">
