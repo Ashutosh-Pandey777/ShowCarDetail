@@ -8,7 +8,7 @@ const EMPTY = {
   transmission: "Manual", price: "", on_road_price: "", mileage: "", engine: "",
   power: "", torque: "", seating: "", boot_space: "", safety_rating: "",
   launch_year: "", range_km: "", image_url: "", gallery: "", city: "", description: "",
-  colors: "", color_images_text: "", features: "", tags: "", is_popular: false,
+  colors: "", features: "", tags: "", is_popular: false,
 };
 
 export default function CarManager() {
@@ -46,7 +46,7 @@ export default function CarManager() {
       if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
     const { model_name, color_images_text, ...vehicleFields } = editing;
     const color_images = {};
-    String(color_images_text || "").split("\n").forEach(line => { const cut=line.indexOf("|"); if(cut>0){const name=line.slice(0,cut).trim(),url=line.slice(cut+1).trim();if(name&&url)color_images[name]=url;} });
+    String(color_images_text || "").split("\n").forEach(line => { const cut=line.indexOf("|    const { model_name, ...vehicleFields } = editing;
     const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
       price: Number(editing.price) || 0,
       on_road_price: Number(editing.on_road_price) || undefined,
@@ -55,7 +55,6 @@ export default function CarManager() {
       launch_year: editing.launch_year ? Number(editing.launch_year) : undefined,
       range_km: editing.range_km ? Number(editing.range_km) : undefined,
       colors: toList(editing.colors),
-      color_images,
       features: toList(editing.features),
       tags: toList(editing.tags),
     };
@@ -112,7 +111,7 @@ export default function CarManager() {
                 <td className="px-4 py-3 text-right font-mono-data">{(c.price || 0).toLocaleString("en-IN")}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...c, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), color_images_text: Object.entries(c.color_images || {}).map(([name,url]) => name+" | "+url).join("\n"), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...c, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
                     <button onClick={() => remove(c.id)} className="p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </td>
@@ -155,7 +154,6 @@ export default function CarManager() {
               <Field label="Upload gallery images"><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => setGalleryFiles(Array.from(e.target.files || []))} className="w-full text-sm file:mr-3 file:px-3 file:py-2 file:border file:border-hairline file:bg-secondary file:text-foreground" />{galleryFiles.length > 0 && <span className="text-xs text-muted-foreground">{galleryFiles.length} image(s) selected</span>}</Field>
             </div>
             <Field label="Colors (comma-separated)"><TextInput value={editing.colors} onChange={(e) => setEditing({ ...editing, colors: e.target.value })} /></Field>
-            <Field label="Colour Image URLs (one per line: Colour Name | Image URL)"><TextArea value={editing.color_images_text || ""} onChange={(e) => setEditing({ ...editing, color_images_text: e.target.value })} placeholder={"Pearl Arctic White | https://example.com/white-car.png\nSplendid Silver | https://example.com/silver-car.png"} /></Field>
             <Field label="Features (comma-separated)"><TextInput value={editing.features} onChange={(e) => setEditing({ ...editing, features: e.target.value })} /></Field>
             <Field label="Tags (comma-separated)"><TextInput value={editing.tags} onChange={(e) => setEditing({ ...editing, tags: e.target.value })} /></Field>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(editing.is_popular)} onChange={(e) => setEditing({ ...editing, is_popular: e.target.checked })} /> Feature this vehicle in Popular New Cars (when condition is New)</label>
