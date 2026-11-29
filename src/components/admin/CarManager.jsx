@@ -8,7 +8,7 @@ const EMPTY = {
   transmission: "Manual", price: "", on_road_price: "", mileage: "", engine: "",
   power: "", torque: "", seating: "", boot_space: "", safety_rating: "",
   launch_year: "", range_km: "", image_url: "", gallery: "", city: "", description: "",
-  colors: "", features: "", tags: "", is_popular: false,
+  colors: "", color_images_json: "{}", features: "", tags: "", is_popular: false,
 };
 
 export default function CarManager() {
@@ -109,7 +109,7 @@ export default function CarManager() {
                 <td className="px-4 py-3 text-right font-mono-data">{(c.price || 0).toLocaleString("en-IN")}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...c, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...c, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).map(x => typeof x === "string" ? x : x.name).join(", "), color_images_json: JSON.stringify(c.color_images || c.colorImages || {}, null, 2), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
                     <button onClick={() => remove(c.id)} className="p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </td>
@@ -151,7 +151,7 @@ export default function CarManager() {
               <Field label="Gallery image URLs (comma-separated)"><TextArea value={editing.gallery || ""} onChange={(e) => setEditing({ ...editing, gallery: e.target.value })} /></Field>
               <Field label="Upload gallery images"><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => setGalleryFiles(Array.from(e.target.files || []))} className="w-full text-sm file:mr-3 file:px-3 file:py-2 file:border file:border-hairline file:bg-secondary file:text-foreground" />{galleryFiles.length > 0 && <span className="text-xs text-muted-foreground">{galleryFiles.length} image(s) selected</span>}</Field>
             </div>
-            <Field label="Colors (comma-separated)"><TextInput value={editing.colors} onChange={(e) => setEditing({ ...editing, colors: e.target.value })} /></Field>
+            <Field label="Colours (comma-separated)"><TextInput value={editing.colors} onChange={(e) => setEditing({ ...editing, colors: e.target.value })} /></Field>\n            <Field label="Colour-wise car image URLs (JSON)"><TextArea value={editing.color_images_json || "{}"} onChange={(e) => setEditing({ ...editing, color_images_json: e.target.value })} /><p className="mt-1 text-xs text-muted-foreground">Add one image URL for each colour name. Example: {"{\\"Pearl Arctic White\\":\\"https://.../white-car.webp\\",\\"Sizzling Red\\":\\"https://.../red-car.webp\\"}"}</p></Field>
             <Field label="Features (comma-separated)"><TextInput value={editing.features} onChange={(e) => setEditing({ ...editing, features: e.target.value })} /></Field>
             <Field label="Tags (comma-separated)"><TextInput value={editing.tags} onChange={(e) => setEditing({ ...editing, tags: e.target.value })} /></Field>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(editing.is_popular)} onChange={(e) => setEditing({ ...editing, is_popular: e.target.checked })} /> Feature this vehicle in Popular New Cars (when condition is New)</label>
