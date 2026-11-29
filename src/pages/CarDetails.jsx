@@ -6,6 +6,20 @@ import { Fuel, Gauge, Cog, Users, Zap, Shield, Ruler, Heart, Share2, Download, G
 import CarCard from '@/components/CarCard';
 import EMICalculator from '@/components/EMICalculator';
 
+const BREZZA_COLOUR_IMAGES = {
+  "Pearl Arctic White": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080810_d6770866.jpg?fm=auto&q=75&w=728",
+  "Splendid Silver": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081000_d6770866.jpg?fm=auto&q=75&w=728",
+  "Magma Grey": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081005_31aeec63.jpg?fm=auto&q=75&w=728",
+  "Bluish Black": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080950_6aa2a43e.jpg?fm=auto&q=75&w=728",
+  "Sizzling Red": "https://www.v3cars.com/media/model-imgs/007242Sizzling%20Red.webp",
+  "Sizzling Red with Bluish Black Roof": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080830_9a8e89b7.jpg?fm=auto&q=75&w=728",
+  "Lustrous Beige": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080928_f1c6a9f7.jpg?fm=auto&q=75&w=728",
+  "Vivacious Orange": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080942_03b77669.jpg?fm=auto&q=75&w=728",
+  "Lustrous Beige with Bluish Black Roof": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081024_3ce206da.jpg?fm=auto&q=75&w=728",
+  "Pearl Arctic White with Bluish Black Roof": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081029_36f0fcf1.jpg?fm=auto&q=75&w=728"
+};
+const colourImageFor = (name) => BREZZA_COLOUR_IMAGES[name] || BREZZA_COLOUR_IMAGES[String(name || "").trim()] || "";
+
 export default function CarDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -23,7 +37,7 @@ export default function CarDetails() {
   const colourLabel=item=>typeof item==="string"?item.trim():String(item?.name||"").trim();
   const modelColors=Array.isArray(car.colors)?car.colors:[];
   const colors=modelColors.length?modelColors:variantColors.filter((item,index,list)=>colourLabel(item)&&list.findIndex(x=>colourLabel(x).toLowerCase()===colourLabel(item).toLowerCase())===index);
-  const colorImages={...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
+  const colorImages={...BREZZA_COLOUR_IMAGES,...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
   const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
@@ -133,7 +147,7 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
   const entries = colors.map((item, index) => {
     const name = typeof item === "string" ? item.trim() : String(item?.name || "").trim();
     if (!name) return null;
-    const image = (typeof item === "object" && item?.image_url) || images?.[name] || images?.[name.toLowerCase()] || fallbackImage || "";
+    const image = (typeof item === "object" && item?.image_url) || images?.[name] || images?.[name.toLowerCase()] || colourImageFor(name) || fallbackImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
     return { name, image, hex, index };
   }).filter(Boolean);
