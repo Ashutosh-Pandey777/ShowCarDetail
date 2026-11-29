@@ -8,8 +8,8 @@ import CarPhoto from '@/components/CarPhoto';
 const variantSuffixes=['lxi','vxi','zxi','zxi+','vxi+','lxi(o)','vxi(o)','zxi(o)','sigma','delta','delta+','zeta','alpha','alpha+','amt','amt+','ag','cng','diesel','petrol','ev','base','mid','top','plus','pro','max','gt','gtx','gt line','turbo'];
 function inferredModelName(item,brandName=''){
  let name=String(item.model_name||item.name||'').trim();
- const brandPrefixes=[brandName,item.brand,item.make,item.manufacturer]
-  .filter(Boolean).map(value=>String(value).trim()).sort((a,b)=>b.length-a.length);
+ const brandValues=[brandName,item.brand,item.make,item.manufacturer].filter(Boolean).map(value=>String(value).trim());
+ const brandPrefixes=[...new Set(brandValues.flatMap(value=>[value,value.split(/\\s+/)[0]]))].sort((a,b)=>b.length-a.length);
  let stripped=true;
  while(stripped){
   stripped=false;
