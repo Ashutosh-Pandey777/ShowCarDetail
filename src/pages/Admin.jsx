@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { LayoutDashboard, Car, Bike, Zap, Truck, BadgeCheck, Star, Newspaper, Mail, Eye, ImageIcon, ArrowLeft, Wallet } from "lucide-react";
 import AdminStats from "@/components/admin/AdminStats";
 import CarManager from "@/components/admin/CarManager";
+import CarSpecificationManager from "@/components/admin/CarSpecificationManager";
 import BrandManager from "@/components/admin/BrandManager";
 import ReviewManager from "@/components/admin/ReviewManager";
 import NewsManager from "@/components/admin/NewsManager";
@@ -23,6 +24,7 @@ import CommercialVehicleImageManager from "@/components/admin/CommercialVehicleI
 const NAV = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "cars", label: "Cars", icon: Car },
+  { id: "car-specifications", label: "Car Specifications", icon: Car },
   { id: "gallery", label: "Car Images", icon: ImageIcon },
   { id: "bikes", label: "Bikes", icon: Bike },
   { id: "bike-images", label: "Bike Images", icon: ImageIcon },
@@ -86,6 +88,7 @@ export default function Admin() {
           <section className="min-w-0">
             {active === "overview" && <AdminStats onNavigate={setActive} />}
             {active === "cars" && <CarManager />}
+            {active === "car-specifications" && <CarSpecificationManager />}
             {active === "brands" && <BrandManager />}
             {active === "reviews" && <ReviewManager />}
             {active === "news" && <NewsManager />}
