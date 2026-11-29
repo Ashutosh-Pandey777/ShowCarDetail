@@ -167,6 +167,15 @@ export default function CarDetails() {
             </div>
             <h3 className="font-heading text-lg font-semibold">Compare Variants</h3>
             <div className="grid gap-3 md:grid-cols-2">{car.variants.map((v,i)=><article key={i} className="rounded-xl border border-hairline bg-card p-4"><h4 className="font-semibold">{v.name}</h4><p className="mt-1 text-lg font-bold text-primary">₹{Number(v.price||0).toLocaleString("en-IN")}</p><p className="mt-2 text-sm text-muted-foreground">{[v.fuel_type,v.transmission,v.mileage,v.engine].filter(Boolean).join(" · ")}</p></article>)}</div>
+            {variantSpecLabels.length > 0 && (
+              <div className="overflow-x-auto rounded-xl border border-hairline">
+                <h3 className="border-b border-hairline p-4 font-heading text-lg font-semibold">Detailed Specification Comparison</h3>
+                <table className="w-full min-w-[620px] text-sm">
+                  <thead className="bg-secondary"><tr><th className="p-3 text-left">Specification</th>{car.variants.map((v,i)=><th key={i} className="p-3 text-left">{v.name}</th>)}</tr></thead>
+                  <tbody>{variantSpecLabels.map(label=><tr key={label} className="border-t border-hairline"><td className="p-3 font-medium">{label}</td>{car.variants.map((v,i)=>{const found=(v.specifications||[]).flatMap(s=>s.items||[]).find(item=>item.label===label);return <td key={i} className="p-3">{found?.value || "—"}</td>;})}</tr>)}</tbody>
+                </table>
+              </div>
+            )}
           </div>
         ) : <p className="text-sm text-muted-foreground">Variants will appear here after adding them in Admin Dashboard → Car Specifications.</p>}
       </section>
