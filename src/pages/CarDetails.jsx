@@ -7,7 +7,7 @@ import CarCard from '@/components/CarCard';
 import EMICalculator from '@/components/EMICalculator';
 
 const BREZZA_COLOUR_IMAGES = {
-  "Pearl Arctic White": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080810_d6770866.jpg?fm=auto&q=75&w=728",
+  "Pearl Arctic White": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080934_3ba2bbfc.jpg?fm=auto&q=75&w=728",
   "Splendid Silver": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081000_d6770866.jpg?fm=auto&q=75&w=728",
   "Magma Grey": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081005_31aeec63.jpg?fm=auto&q=75&w=728",
   "Bluish Black": "https://asset.autocarindia.com/static/image-galleries/images/20260725_080950_6aa2a43e.jpg?fm=auto&q=75&w=728",
@@ -37,7 +37,8 @@ export default function CarDetails() {
   const colourLabel=item=>typeof item==="string"?item.trim():String(item?.name||"").trim();
   const modelColors=Array.isArray(car.colors)?car.colors:[];
   const colors=modelColors.length?modelColors:variantColors.filter((item,index,list)=>colourLabel(item)&&list.findIndex(x=>colourLabel(x).toLowerCase()===colourLabel(item).toLowerCase())===index);
-  const colorImages={...BREZZA_COLOUR_IMAGES,...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
+  const isBrezza=/brezza/i.test(car.name||"");
+  const colorImages={...(isBrezza?BREZZA_COLOUR_IMAGES:{}),...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
   const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
