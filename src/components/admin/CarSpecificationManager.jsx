@@ -61,6 +61,51 @@ function parseWorkbook(file, existingVariants = []) {
   });
 }
 
+async function migrateLegacyVariantRows(rows) {
+  const groups = new Map();
+  rows.filter(car => car.model_name && normalize(car.name) !== normalize(car.model_name)).forEach(car => {
+    const key = normalize(car.brand) + "|" + normalize(car.model_name);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(car);
+  });
+  for (const children of groups.values()) {
+    const first = children[0];
+    const modelName = String(first.model_name).trim();
+    const parent = rows.find(car => !children.some(child => child.id === car.id) &&
+      normalize(car.brand) === normalize(first.brand) &&
+      (normalize(car.name) === normalize(modelName) || normalize(car.name) === normalize(String(first.brand || "") + modelName)));
+    const variants = [...(parent?.variants || [])];
+    for (const child of children) {
+      let variantName = String(child.name || "").trim();
+      const brandPrefix = String(child.brand || "").trim();
+      if (brandPrefix && variantName.toLowerCase().startsWith(brandPrefix.toLowerCase())) variantName = variantName.slice(brandPrefix.length).trim();
+      if (variantName.toLowerCase().startsWith(modelName.toLowerCase())) variantName = variantName.slice(modelName.length).trim();
+      variantName = variantName || String(child.name || "Variant");
+      const variant = {
+        name: variantName, price: child.price || 0, fuel_type: child.fuel_type || "",
+        transmission: child.transmission || "", mileage: child.mileage || "",
+        engine: child.engine || "", power: child.power || "", torque: child.torque || "",
+        specifications: child.specifications || []
+      };
+      const existingIndex = variants.findIndex(v => normalize(v.name) === normalize(variant.name));
+      if (existingIndex >= 0) variants[existingIndex] = { ...variants[existingIndex], ...variant };
+      else variants.push(variant);
+    }
+    let parentId = parent?.id;
+    if (parentId) {
+      await base44.entities.Car.update(parentId, { variants });
+    } else {
+      const { id, model_name, ...base } = first;
+      const created = await base44.entities.Car.create({ ...base, name: modelName, variants });
+      parentId = created?.id;
+    }
+    if (parentId) {
+      for (const child of children) await base44.entities.Car.delete(child.id);
+    }
+  }
+  return base44.entities.Car.list("-created_date", 500);
+}
+
 export default function CarSpecificationManager() {
   const [cars, setCars] = useState(null);
   const [selectedId, setSelectedId] = useState("");
@@ -73,7 +118,11 @@ export default function CarSpecificationManager() {
   const [error, setError] = useState("");
 
   const load = async () => {
-    const rows = await base44.entities.Car.list("-created_date", 500);
+    let rows = await base44.entities.Car.list("-created_date", 500);
+    rows = Array.isArray(rows) ? rows : [];
+    if (rows.some(car => car.model_name && normalize(car.name) !== normalize(car.model_name))) {
+      rows = await migrateLegacyVariantRows(rows);
+    }
     const safe = (Array.isArray(rows) ? rows : []).filter(car => !car.model_name || normalize(car.name) === normalize(car.model_name));
     setCars(safe);
     if (!selectedId && safe.length) {
