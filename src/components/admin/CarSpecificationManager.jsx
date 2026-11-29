@@ -5,7 +5,7 @@ import * as XLSX from "xlsx";
 
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const clone = value => JSON.parse(JSON.stringify(value || []));
-const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", specifications: [] });
+const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", colors: [], specifications: [] });
 
 function downloadTemplate() {
   const workbook = XLSX.utils.book_new();
@@ -43,6 +43,7 @@ function parseWorkbook(file, existingVariants = []) {
       engine: String(row.Engine || ""),
       power: String(row.Power || ""),
       torque: String(row.Torque || ""),
+      colors: [],
       specifications: []
     })).filter(v => v.name);
     for (const row of specRows) {
@@ -209,6 +210,7 @@ export default function CarSpecificationManager() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {["name","price","fuel_type","transmission","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({name:"Variant Name",price:"Price (₹)",fuel_type:"Fuel Type",transmission:"Transmission",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={variants[activeVariant][field] ?? ""} onChange={e=>updateVariant(activeVariant,{[field]:e.target.value})} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
             </div>
+            <label className="block text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={(variants[activeVariant].colors || []).join(", ")} onChange={e=>updateVariant(activeVariant,{colors:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})} placeholder="Pearl Arctic White, Splendid Silver, Magma Grey" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
             <div className="flex items-center justify-between"><h4 className="font-semibold">Variant Specifications</h4><button onClick={()=>addSection(activeVariant)} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Section</button></div>
             {(variants[activeVariant].specifications||[]).map((section,si)=><div key={si} className="rounded-lg border border-hairline">
               <div className="flex items-center gap-2 border-b border-hairline p-3"><input value={section.section||""} onChange={e=>updateSection(activeVariant,si,{section:e.target.value})} className="min-w-0 flex-1 bg-transparent text-sm font-semibold" placeholder="Section name"/><button onClick={()=>updateVariant(activeVariant,{specifications:variants[activeVariant].specifications.filter((_,i)=>i!==si)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div>
