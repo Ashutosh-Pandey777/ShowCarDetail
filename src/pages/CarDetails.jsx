@@ -39,6 +39,10 @@ export default function CarDetails() {
   const gallery = [...new Set([...(Array.isArray(car.gallery) ? car.gallery : []), car.image_url].filter(Boolean))];
   const displayPrice = Number(car.price || 0);
   const isUsed = String(car.condition || car.listing_type || '').toLowerCase() === 'used';
+  const variantSpecRows = (car.variants || []).flatMap(v => (v.specifications || []).flatMap(section =>
+    (section.items || []).map(item => ({ label: item.label, variant: v.name, value: item.value }))
+  ));
+  const variantSpecLabels = [...new Set(variantSpecRows.map(row => row.label).filter(Boolean))];
 
   return (
     <div className="bg-obsidian">
