@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import AdminModal, { Field, TextInput, TextArea, Select, toList } from "@/components/admin/AdminModal";
+import { Download } from "lucide-react";
+import { loadBrezzaSpecificationData } from "@/data/brezzaSpecificationData";
 
 const EMPTY = {
   name: "", brand: "", brand_slug: "", condition: "New", body_type: "SUV", fuel_type: "Petrol",
@@ -18,6 +20,8 @@ export default function CarManager() {
   const [imageFile, setImageFile] = useState(null);
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [formError, setFormError] = useState("");
+  const [importingBrezza, setImportingBrezza] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
 
   const load = async () => setItems(await base44.entities.Car.list("-created_date", 500));
   useEffect(() => { load(); }, []);
@@ -63,6 +67,57 @@ export default function CarManager() {
     } finally { setSaving(false); }
   };
 
+  const importBrezzaCars = async () => {
+    setImportingBrezza(true);
+    setImportMessage("");
+    try {
+      const data = await loadBrezzaSpecificationData();
+      const current = await base44.entities.Car.list("-created_date", 500);
+      const rows = Array.isArray(current) ? current : [];
+      let added = 0, updated = 0;
+      const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      for (const variant of data.variants || []) {
+        const name = String(variant.name || "").replace(/^Maruti Suzuki\\s+/i, "").trim();
+        const key = normalize(name);
+        const found = rows.find(car => normalize(car.brand).includes("maruti") &&
+          normalize(car.name).includes("brezza") &&
+          (normalize(car.name) === key || normalize(car.name).includes(key) || key.includes(normalize(car.name))));
+        const specs = variant.specifications || [];
+        const getValue = label => {
+          for (const section of specs) {
+            const row = section.items?.find(item => normalize(item.label).startsWith(normalize(label)));
+            if (row?.value) return row.value;
+          }
+          return "";
+        };
+        const payload = {
+          brand: "Maruti Suzuki", name, condition: "New", body_type: "SUV",
+          fuel_type: "Petrol", transmission: "Manual", price: Number(variant.price) || 0,
+          engine: getValue("Engine"), mileage: getValue("Mileage"),
+          power: getValue("Max Power"), torque: getValue("Max Torque"),
+          image_url: found?.image_url || variant.image_url || "https://imgd.aeplcdn.com/1920x1080/n/cw/ec/107543/brezza-exterior-front-view.jpeg?isig=0&q=80",
+          gallery: found?.gallery?.length ? found.gallery : [variant.image_url || "https://imgd.aeplcdn.com/1920x1080/n/cw/ec/107543/brezza-exterior-front-view.jpeg?isig=0&q=80"],
+          specifications: specs, description: data.overview || "",
+          tags: found?.tags || [], active: found?.active !== false
+        };
+        if (found) {
+          await base44.entities.Car.update(found.id, payload);
+          updated++;
+        } else {
+          const created = await base44.entities.Car.create(payload);
+          rows.push(created);
+          added++;
+        }
+      }
+      await load();
+      setImportMessage(`Brezza import complete: ${added} new variants added, ${updated} existing variants updated.`);
+    } catch (error) {
+      setImportMessage(error.message || "Brezza import failed.");
+    } finally {
+      setImportingBrezza(false);
+    }
+  };
+
   const remove = async (id) => {
     if (!confirm("Delete this vehicle?")) return;
     await base44.entities.Car.delete(id);
@@ -73,12 +128,18 @@ export default function CarManager() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl font-semibold">Vehicles ({items.length})</h2>
-        <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...EMPTY }); }} className="btn-showcardetail py-2 px-4 text-xs">
-          <Plus className="w-4 h-4" /> Add Vehicle
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={importBrezzaCars} disabled={importingBrezza} className="btn-ghost flex items-center gap-2 px-3 py-2 text-xs">
+            {importingBrezza ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Add Brezza Variants
+          </button>
+          <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...EMPTY }); }} className="btn-showcardetail py-2 px-4 text-xs">
+            <Plus className="w-4 h-4" /> Add Vehicle
+          </button>
+        </div>
       </div>
+      {importMessage && <p className="mb-4 rounded-lg border border-hairline bg-secondary p-3 text-sm">{importMessage}</p>}
 
       <div className="overflow-x-auto scrollbar-thin border border-hairline">
         <table className="w-full text-sm min-w-[640px]">
