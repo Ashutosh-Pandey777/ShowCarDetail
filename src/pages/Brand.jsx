@@ -6,12 +6,21 @@ import CarCard from '@/components/CarCard';
 import CarPhoto from '@/components/CarPhoto';
 
 const variantSuffixes=['lxi','vxi','zxi','zxi+','vxi+','lxi(o)','vxi(o)','zxi(o)','sigma','delta','delta+','zeta','alpha','alpha+','amt','amt+','ag','cng','diesel','petrol','ev','base','mid','top','plus','pro','max','gt','gtx','gt line','turbo'];
-function inferredModelName(item){
+function inferredModelName(item,brandName=''){
+ let name=String(item.name||'').trim();
+ const brandPrefixes=[brandName,item.brand,item.make,item.manufacturer]
+  .filter(Boolean).map(value=>String(value).trim()).sort((a,b)=>b.length-a.length);
+ let stripped=true;
+ while(stripped){stripped=false;for(const prefix of brandPrefixes){const pattern=new RegExp('^'+prefix.split(/\\s+/).map(part=>part.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\function inferredModelName(item){
  const saved=String(item.model_name||'').trim();if(saved)return saved;
  let name=String(item.name||'').trim();
  const brand=String(item.brand||item.make||item.manufacturer||'').trim();
  if(brand&&name.toLowerCase().startsWith(brand.toLowerCase()+' '))name=name.slice(brand.length).trim();
  const parts=name.split(/\s+/);let changed=true;
+ while(parts.length>1&&changed){changed=false;const last=parts.slice(-2).join(' ').toLowerCase();if(variantSuffixes.includes(last)){parts.splice(-2);changed=true;continue;}if(variantSuffixes.includes(parts[parts.length-1].toLowerCase())){parts.pop();changed=true;}}
+ return parts.join(' ')||name||'Other';
+}')).join('\\\\s+')+'\\\\s+','i');if(pattern.test(name)){name=name.replace(pattern,'').trim();stripped=true;break;}}}
+ const parts=name.split(/\\s+/);let changed=true;
  while(parts.length>1&&changed){changed=false;const last=parts.slice(-2).join(' ').toLowerCase();if(variantSuffixes.includes(last)){parts.splice(-2);changed=true;continue;}if(variantSuffixes.includes(parts[parts.length-1].toLowerCase())){parts.pop();changed=true;}}
  return parts.join(' ')||name||'Other';
 }
@@ -58,7 +67,7 @@ export default function Brand(){
  const category=isBike?'Bikes':isUsedMode?'Used Cars':isElectric?'Electric Cars':'Cars';
  const backPath='/vehicle-category/'+(isBike?'find-new-bikes':isUsedMode?'find-used-cars':isElectric?'find-electric-cars':'find-new-cars');
  const models=activeItems;
- const modelGroups=useMemo(()=>{const groups=new Map();activeItems.forEach(item=>{const modelName=inferredModelName(item);const key=normalize(modelName);if(!groups.has(key))groups.set(key,{name:modelName,items:[]});groups.get(key).items.push(item)});return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name))},[activeItems]);
+ const modelGroups=useMemo(()=>{const groups=new Map();activeItems.forEach(item=>{const modelName=inferredModelName(item,brandName);const key=normalize(modelName);if(!groups.has(key))groups.set(key,{name:modelName,items:[]});groups.get(key).items.push(item)});return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name))},[activeItems]);
  const sections=[['models','Car Models'],['comparisons','Cars Comparisons'],['used','Popular Used Cars'],['images','Images'],['highlights','Key Highlights'],['discontinued','Discontinued Cars']];
  return <main className="min-h-screen bg-[#f7f8fa] text-slate-900">
   <section className="border-b border-slate-200 bg-white"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -69,7 +78,7 @@ export default function Brand(){
   <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
 
    <Section id="models" title={isUsedMode?'Popular Used '+brandName+' Cars':isElectric?brandName+' Electric Cars':brandName+' Car Models'} icon={CarFront}>
-    {loading?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map(n=><div key={n} className="h-64 animate-pulse rounded-xl bg-slate-200"/>)}</div>:modelGroups.length?<div className="space-y-7">{modelGroups.map(group=><div key={group.name} className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2"><h3 className="text-lg font-bold text-slate-900">{group.name}</h3><span className="text-xs text-slate-500">{group.items.length} {group.items.length===1?'variant':'variants'}</span></div><div className="space-y-3">{isBike?group.items.map(item=><BikeModelCard key={item.id} bike={item}/>):<ModelListingCard group={group} brandName={brandName}/>}</div></div>)}</div>:<p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No matching {category.toLowerCase()} have been added for {brandName} yet. Add models from Admin Dashboard.</p>}
+    {loading?<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map(n=><div key={n} className="h-64 animate-pulse rounded-xl bg-slate-200"/>)}</div>:modelGroups.length?<div className="space-y-7">{modelGroups.map(group=><div key={group.name} className="space-y-3"><div className="space-y-3">{isBike?group.items.map(item=><BikeModelCard key={item.id} bike={item}/>):<ModelListingCard group={group} brandName={brandName}/>}</div></div>)}</div>:<p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No matching {category.toLowerCase()} have been added for {brandName} yet. Add models from Admin Dashboard.</p>}
    </Section>
    {!isBike&&!isUsedMode&&!isElectric&&<>
     <Section id="comparisons" title={brandName+' Cars Comparisons'} icon={GitCompareArrows}>{comparisons.length?<ul className="grid gap-2 sm:grid-cols-2">{comparisons.map((x,i)=><li key={i} className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{x}</li>)}</ul>:<p className="text-sm text-slate-500">Add comparison names or notes in Admin Dashboard to show them here.</p>}</Section>
