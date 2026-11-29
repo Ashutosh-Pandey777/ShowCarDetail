@@ -1,34 +1,88 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plus, Trash2, Save, Loader2, Search, Download, CarFront, ChevronDown, ChevronUp } from "lucide-react";
-import { loadBrezzaSpecificationData } from "@/data/brezzaSpecificationData";
+import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown, CarFront } from "lucide-react";
+import * as XLSX from "xlsx";
 
-const IMAGE = "https://imgd.aeplcdn.com/1920x1080/n/cw/ec/107543/brezza-exterior-front-view.jpeg?isig=0&q=80";
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const clone = value => JSON.parse(JSON.stringify(value || []));
+const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", specifications: [] });
+
+function downloadTemplate() {
+  const workbook = XLSX.utils.book_new();
+  const variants = [
+    ["Variant Name", "Price", "Fuel Type", "Transmission", "Mileage", "Engine", "Power", "Torque"],
+    ["LXi", 799000, "Petrol", "Manual", "17.38 kmpl", "1462 cc", "103 bhp", "137 Nm"],
+    ["VXi", 899000, "Petrol", "Manual", "17.38 kmpl", "1462 cc", "103 bhp", "137 Nm"]
+  ];
+  const specifications = [
+    ["Variant Name", "Section", "Specification", "Value"],
+    ["LXi", "Engine & Transmission", "Engine", "1462 cc"],
+    ["LXi", "Engine & Transmission", "Max Power", "103 bhp"],
+    ["VXi", "Engine & Transmission", "Engine", "1462 cc"]
+  ];
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(variants), "Variants");
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(specifications), "Specifications");
+  XLSX.writeFile(workbook, "VahanHub-Car-Variants-Template.xlsx");
+}
+
+function parseWorkbook(file, existingVariants = []) {
+  return file.arrayBuffer().then(buffer => {
+    const workbook = XLSX.read(buffer, { type: "array" });
+    const variantSheet = workbook.Sheets.Variants || workbook.Sheets[workbook.SheetNames[0]];
+    const specSheet = workbook.Sheets.Specifications;
+    if (!variantSheet) throw new Error("Excel file mein Variants sheet nahi mili. Template download karke use karein.");
+    const variantRows = XLSX.utils.sheet_to_json(variantSheet, { defval: "" });
+    const specRows = specSheet ? XLSX.utils.sheet_to_json(specSheet, { defval: "" }) : [];
+    if (!variantRows.length) throw new Error("Variants sheet mein kam se kam ek variant add karein.");
+    const variants = variantRows.map(row => ({
+      name: String(row["Variant Name"] || row.Variant || "").trim(),
+      price: Number(row.Price) || 0,
+      fuel_type: String(row["Fuel Type"] || ""),
+      transmission: String(row.Transmission || ""),
+      mileage: String(row.Mileage || ""),
+      engine: String(row.Engine || ""),
+      power: String(row.Power || ""),
+      torque: String(row.Torque || ""),
+      specifications: []
+    })).filter(v => v.name);
+    for (const row of specRows) {
+      const variant = variants.find(v => normalize(v.name) === normalize(row["Variant Name"] || row.Variant));
+      if (!variant) continue;
+      const sectionName = String(row.Section || "General").trim() || "General";
+      let section = variant.specifications.find(s => s.section === sectionName);
+      if (!section) { section = { section: sectionName, items: [] }; variant.specifications.push(section); }
+      const label = String(row.Specification || row.Spec || "").trim();
+      if (label) section.items.push({ label, value: String(row.Value ?? "") });
+    }
+    return variants.map(v => {
+      const old = existingVariants.find(x => normalize(x.name) === normalize(v.name));
+      return { ...old, ...v, specifications: v.specifications.length ? v.specifications : (old?.specifications || []) };
+    });
+  });
+}
 
 export default function CarSpecificationManager() {
   const [cars, setCars] = useState(null);
   const [selectedId, setSelectedId] = useState("");
-  const [sections, setSections] = useState([]);
+  const [variants, setVariants] = useState([]);
   const [search, setSearch] = useState("");
+  const [activeVariant, setActiveVariant] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [collapsed, setCollapsed] = useState({});
 
   const load = async () => {
     const rows = await base44.entities.Car.list("-created_date", 500);
-    const safe = Array.isArray(rows) ? rows : [];
+    const safe = (Array.isArray(rows) ? rows : []).filter(car => !car.model_name || normalize(car.name) === normalize(car.model_name));
     setCars(safe);
     if (!selectedId && safe.length) {
       setSelectedId(safe[0].id);
-      setSections(clone(safe[0].specifications));
+      setVariants(clone(safe[0].variants));
     }
     return safe;
   };
-  useEffect(() => { load().catch(e => setError(e.message || "Unable to load cars.")); }, []);
+  useEffect(() => { load().catch(e => setError(e.message || "Unable to load car models.")); }, []);
 
   const selected = cars?.find(car => car.id === selectedId) || null;
   const filtered = useMemo(() => (cars || []).filter(car =>
@@ -37,145 +91,84 @@ export default function CarSpecificationManager() {
 
   const chooseCar = car => {
     setSelectedId(car.id);
-    setSections(clone(car.specifications));
+    setVariants(clone(car.variants));
+    setActiveVariant(0);
     setMessage("");
     setError("");
   };
-
-  const updateSection = (sectionIndex, patch) =>
-    setSections(current => current.map((section, index) => index === sectionIndex ? { ...section, ...patch } : section));
-  const updateRow = (sectionIndex, rowIndex, patch) =>
-    setSections(current => current.map((section, index) => index !== sectionIndex ? section : {
-      ...section, items: (section.items || []).map((item, row) => row !== rowIndex ? item : { ...item, ...patch })
-    }));
-  const addSection = () => setSections(current => [...current, { section: "New Section", items: [] }]);
-  const addRow = index => setSections(current => current.map((section, i) => i === index
-    ? { ...section, items: [...(section.items || []), { label: "New specification", value: "" }] } : section));
-  const removeSection = index => setSections(current => current.filter((_, i) => i !== index));
-  const removeRow = (sectionIndex, rowIndex) => setSections(current => current.map((section, i) => i !== sectionIndex ? section : {
-    ...section, items: section.items.filter((_, row) => row !== rowIndex)
-  }));
-
+  const updateVariant = (index, patch) => setVariants(current => current.map((v, i) => i === index ? { ...v, ...patch } : v));
+  const addVariant = () => { setVariants(current => [...current, emptyVariant()]); setActiveVariant(variants.length); };
+  const removeVariant = index => { setVariants(current => current.filter((_, i) => i !== index)); setActiveVariant(0); };
+  const updateSection = (variantIndex, sectionIndex, patch) => setVariants(current => current.map((v, i) => i !== variantIndex ? v : ({ ...v, specifications: v.specifications.map((s, j) => j === sectionIndex ? { ...s, ...patch } : s) })));
+  const updateItem = (variantIndex, sectionIndex, itemIndex, patch) => setVariants(current => current.map((v, i) => i !== variantIndex ? v : ({ ...v, specifications: v.specifications.map((s, j) => j !== sectionIndex ? s : ({ ...s, items: s.items.map((item, k) => k === itemIndex ? { ...item, ...patch } : item) })) })));
+  const addSection = index => updateVariant(index, { specifications: [...(variants[index]?.specifications || []), { section: "New Section", items: [] }] });
+  const addItem = (vi, si) => updateSection(vi, si, { items: [...(variants[vi]?.specifications?.[si]?.items || []), { label: "", value: "" }] });
   const save = async () => {
     if (!selected) return;
+    if (variants.some(v => !String(v.name || "").trim())) { setError("Har variant ka name required hai."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      await base44.entities.Car.update(selected.id, { specifications: sections });
-      setCars(current => current.map(car => car.id === selected.id ? { ...car, specifications: clone(sections) } : car));
-      setMessage("Specifications saved successfully.");
-    } catch (e) { setError(e.message || "Unable to save specifications."); }
+      await base44.entities.Car.update(selected.id, { variants });
+      setCars(current => current.map(car => car.id === selected.id ? { ...car, variants: clone(variants) } : car));
+      setMessage("Car variants and specifications saved successfully.");
+    } catch (e) { setError(e.message || "Unable to save variants."); }
     finally { setSaving(false); }
   };
-
-  const importBrezza = async () => {
-    setImporting(true); setError(""); setMessage("");
+  const uploadExcel = async file => {
+    if (!file || !selected) return;
+    setUploading(true); setError(""); setMessage("");
     try {
-      const data = await loadBrezzaSpecificationData();
-      const existing = await base44.entities.Car.list("-created_date", 500);
-      const currentCars = Array.isArray(existing) ? existing : [];
-      const imported = [];
-      for (const variant of data.variants) {
-        const variantKey = normalize(variant.name.replace("Maruti Suzuki ", ""));
-        const found = currentCars.find(car => normalize(car.brand).includes("maruti") &&
-          normalize(car.name).includes("brezza") &&
-          (normalize(car.name).includes(normalize(variant.name.split(" ")[1])) ||
-           normalize(car.name) === variantKey));
-        const specs = variant.specifications || [];
-        const getValue = label => {
-          for (const section of specs) {
-            const row = section.items?.find(item => normalize(item.label).startsWith(normalize(label)));
-            if (row?.value) return row.value;
-          }
-          return "";
-        };
-        const payload = {
-          brand: "Maruti Suzuki",
-          name: variant.name.replace("Maruti Suzuki ", ""),
-          model_name: "Brezza",
-          condition: "New",
-          body_type: "SUV",
-          fuel_type: "Petrol",
-          transmission: "Manual",
-          price: Number(variant.price) || 0,
-          engine: getValue("Engine"),
-          mileage: getValue("Mileage"),
-          power: getValue("Max Power"),
-          torque: getValue("Max Torque"),
-          image_url: found?.image_url || variant.image_url || IMAGE,
-          gallery: found?.gallery?.length ? found.gallery : [variant.image_url || IMAGE],
-          specifications: specs,
-          description: data.overview || "",
-          tags: found?.tags || [],
-          active: found?.active !== false
-        };
-        if (found) {
-          await base44.entities.Car.update(found.id, payload);
-          imported.push({ ...found, ...payload });
-        } else {
-          const created = await base44.entities.Car.create(payload);
-          imported.push(created);
-        }
-      }
-      const refreshed = await base44.entities.Car.list("-created_date", 500);
-      setCars(Array.isArray(refreshed) ? refreshed : [...currentCars, ...imported]);
-      const first = (Array.isArray(refreshed) ? refreshed : imported).find(car =>
-        normalize(car.brand).includes("maruti") && normalize(car.name).includes("brezza") && normalize(car.name).includes("lxi")
-      );
-      if (first) { setSelectedId(first.id); setSections(clone(first.specifications)); }
-      setMessage("Brezza ke 4 variants aur unki Excel specifications import ho gayi hain. Existing matching records update hue hain; duplicates create nahi kiye gaye.");
-    } catch (e) { setError(e.message || "Brezza specifications import nahi ho payi."); }
-    finally { setImporting(false); }
+      const parsed = await parseWorkbook(file, variants);
+      setVariants(parsed);
+      setActiveVariant(0);
+      setMessage(parsed.length + " variants Excel se load ho gaye. Save button dabakar car model mein save karein.");
+    } catch (e) { setError(e.message || "Excel upload failed."); }
+    finally { setUploading(false); }
   };
 
   if (!cars) return <Loader2 className="h-5 w-5 animate-spin" />;
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="text-xl font-semibold">Car Specifications</h2><p className="mt-1 text-sm text-muted-foreground">Har car aur variant ke specifications yahan manage karein.</p></div>
-      <button onClick={importBrezza} disabled={importing} className="btn-showcardetail flex items-center gap-2 px-4 py-2 text-xs">
-        {importing ? <Loader2 className="h-4 w-4 animate-spin"/> : <Download className="h-4 w-4"/>}
-        Import Brezza Excel Data
-      </button>
-    </div>
+    <div><h2 className="text-xl font-semibold">Car Variants & Specifications</h2><p className="mt-1 text-sm text-muted-foreground">Pehle Cars tab mein main model add karein. Yahan us model ke variants aur har variant ki specifications manage karein.</p></div>
     {message && <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
     {error && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="rounded-xl border border-hairline bg-card p-3">
-        <div className="relative mb-3"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search car / variant" className="w-full border border-hairline bg-background py-2 pl-9 pr-3 text-sm"/></div>
+        <div className="relative mb-3"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search car model" className="w-full border border-hairline bg-background py-2 pl-9 pr-3 text-sm"/></div>
         <div className="max-h-[620px] space-y-1 overflow-y-auto">
           {filtered.map(car=><button key={car.id} onClick={()=>chooseCar(car)} className={`flex w-full items-center gap-3 rounded-lg p-2 text-left ${selectedId===car.id?"bg-primary/10 text-primary":"hover:bg-secondary"}`}>
-            <img src={car.image_url || car.gallery?.[0] || IMAGE} alt="" className="h-12 w-16 rounded object-cover"/>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{car.name}</span><span className="block truncate text-xs text-muted-foreground">{car.brand} · {(car.specifications||[]).length} sections</span></span>
+            <img src={car.image_url || car.gallery?.[0] || ""} alt="" className="h-12 w-16 rounded object-cover"/>
+            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{car.name}</span><span className="block truncate text-xs text-muted-foreground">{car.brand} · {(car.variants||[]).length} variants</span></span>
           </button>)}
-          {!filtered.length && <p className="p-4 text-center text-sm text-muted-foreground">No cars found.</p>}
+          {!filtered.length && <p className="p-4 text-center text-sm text-muted-foreground">No car models found. Add a main car in Cars tab first.</p>}
         </div>
       </aside>
       <div className="min-w-0 space-y-4">
         {selected ? <>
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-card p-4">
-            <img src={selected.image_url || selected.gallery?.[0] || IMAGE} alt={selected.name} className="h-20 w-28 rounded-lg object-cover"/>
-            <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-wider text-primary">{selected.brand}</p><h3 className="text-lg font-bold">{selected.name}</h3><p className="text-xs text-muted-foreground">{selected.specifications?.reduce((n,s)=>n+(s.items?.length||0),0)||0} specification fields</p></div>
-            <button onClick={addSection} className="btn-ghost flex items-center gap-1 px-3 py-2 text-xs"><Plus className="h-4 w-4"/> Add Section</button>
+            <img src={selected.image_url || selected.gallery?.[0] || ""} alt={selected.name} className="h-20 w-28 rounded-lg object-cover"/>
+            <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-wider text-primary">{selected.brand}</p><h3 className="text-lg font-bold">{selected.name}</h3><p className="text-xs text-muted-foreground">{variants.length} variants</p></div>
+            <button onClick={downloadTemplate} className="btn-ghost flex items-center gap-2 px-3 py-2 text-xs"><FileDown className="h-4 w-4"/> Download Excel Format</button>
+            <label className="btn-ghost flex cursor-pointer items-center gap-2 px-3 py-2 text-xs"><Upload className="h-4 w-4"/>{uploading?"Reading Excel...":"Upload Excel"}<input type="file" accept=".xlsx,.xls" className="hidden" disabled={uploading} onChange={e=>{uploadExcel(e.target.files?.[0]);e.target.value="";}}/></label>
+            <button onClick={addVariant} className="btn-ghost flex items-center gap-1 px-3 py-2 text-xs"><Plus className="h-4 w-4"/> Add Variant</button>
             <button onClick={save} disabled={saving} className="btn-showcardetail flex items-center gap-2 px-4 py-2 text-xs">{saving?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4"/>} Save</button>
           </div>
-          {sections.map((section, sectionIndex)=><div key={sectionIndex} className="overflow-hidden rounded-xl border border-hairline bg-card">
-            <div className="flex flex-wrap items-center gap-2 border-b border-hairline p-3">
-              <input value={section.section||""} onChange={e=>updateSection(sectionIndex,{section:e.target.value})} className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none" placeholder="Section name"/>
-              <span className="text-xs text-muted-foreground">{section.items?.length||0} fields</span>
-              <button onClick={()=>addRow(sectionIndex)} className="btn-ghost flex items-center gap-1 px-2 py-1 text-xs"><Plus className="h-3 w-3"/> Add field</button>
-              <button onClick={()=>setCollapsed(s=>({...s,[sectionIndex]:!s[sectionIndex]}))} className="p-1 text-muted-foreground">{collapsed[sectionIndex]?<ChevronDown className="h-4 w-4"/>:<ChevronUp className="h-4 w-4"/>}</button>
-              <button onClick={()=>removeSection(sectionIndex)} title="Remove section" className="p-1 text-red-500"><Trash2 className="h-4 w-4"/></button>
+          <div className="flex flex-wrap gap-2 border-b border-hairline pb-3">
+            {variants.map((variant,index)=><button key={index} onClick={()=>setActiveVariant(index)} className={`rounded-lg border px-4 py-2 text-sm ${activeVariant===index?"border-primary bg-primary/10 text-primary":"border-hairline text-muted-foreground"}`}>{variant.name || "New Variant"}</button>)}
+          </div>
+          {variants[activeVariant] && <div className="space-y-4 rounded-xl border border-hairline bg-card p-4">
+            <div className="flex items-center justify-between"><h4 className="font-semibold">{variants[activeVariant].name || "Variant Details"}</h4><button onClick={()=>removeVariant(activeVariant)} className="text-xs text-red-500"><Trash2 className="mr-1 inline h-4 w-4"/>Remove Variant</button></div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {["name","price","fuel_type","transmission","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({name:"Variant Name",price:"Price (₹)",fuel_type:"Fuel Type",transmission:"Transmission",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={variants[activeVariant][field] ?? ""} onChange={e=>updateVariant(activeVariant,{[field]:e.target.value})} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
             </div>
-            {!collapsed[sectionIndex] && <div className="divide-y divide-hairline">
-              {(section.items||[]).map((item,rowIndex)=><div key={rowIndex} className="grid gap-2 p-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_32px]">
-                <input value={item.label||""} onChange={e=>updateRow(sectionIndex,rowIndex,{label:e.target.value})} placeholder="Specification name" className="w-full border border-hairline bg-background px-3 py-2 text-sm"/>
-                <textarea rows={2} value={item.value??""} onChange={e=>updateRow(sectionIndex,rowIndex,{value:e.target.value})} placeholder="Value for this variant" className="w-full resize-y border border-hairline bg-background px-3 py-2 text-sm"/>
-                <button onClick={()=>removeRow(sectionIndex,rowIndex)} title="Remove field" className="flex items-center justify-center text-red-500"><Trash2 className="h-4 w-4"/></button>
-              </div>)}
-              {!section.items?.length && <p className="p-4 text-sm text-muted-foreground">No fields in this section.</p>}
-            </div>}
-          </div>)}
-          {!sections.length && <div className="rounded-xl border border-dashed border-hairline p-10 text-center"><CarFront className="mx-auto mb-2 h-8 w-8 text-muted-foreground"/><p className="text-sm text-muted-foreground">No specifications added. Add a section to begin.</p></div>}
-        </> : <p className="rounded-xl border border-dashed border-hairline p-10 text-center text-sm text-muted-foreground">Select a car to manage its specifications.</p>}
+            <div className="flex items-center justify-between"><h4 className="font-semibold">Variant Specifications</h4><button onClick={()=>addSection(activeVariant)} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Section</button></div>
+            {(variants[activeVariant].specifications||[]).map((section,si)=><div key={si} className="rounded-lg border border-hairline">
+              <div className="flex items-center gap-2 border-b border-hairline p-3"><input value={section.section||""} onChange={e=>updateSection(activeVariant,si,{section:e.target.value})} className="min-w-0 flex-1 bg-transparent text-sm font-semibold" placeholder="Section name"/><button onClick={()=>updateVariant(activeVariant,{specifications:variants[activeVariant].specifications.filter((_,i)=>i!==si)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div>
+              {(section.items||[]).map((item,ii)=><div key={ii} className="grid gap-2 border-b border-hairline p-3 sm:grid-cols-2"><input value={item.label||""} onChange={e=>updateItem(activeVariant,si,ii,{label:e.target.value})} placeholder="Specification" className="border border-hairline bg-background px-3 py-2 text-sm"/><div className="flex gap-2"><input value={item.value??""} onChange={e=>updateItem(activeVariant,si,ii,{value:e.target.value})} placeholder="Value" className="min-w-0 flex-1 border border-hairline bg-background px-3 py-2 text-sm"/><button onClick={()=>updateSection(activeVariant,si,{items:section.items.filter((_,i)=>i!==ii)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div></div>)}
+              <button onClick={()=>addItem(activeVariant,si)} className="p-3 text-xs text-primary"><Plus className="mr-1 inline h-3 w-3"/>Add Specification</button>
+            </div>)}
+          </div>}
+          {!variants.length && <div className="rounded-xl border border-dashed border-hairline p-10 text-center"><CarFront className="mx-auto mb-2 h-8 w-8 text-muted-foreground"/><p className="text-sm text-muted-foreground">No variants yet. Upload an Excel file or add the first variant.</p></div>}
+        </> : <p className="rounded-xl border border-dashed border-hairline p-10 text-center text-sm text-muted-foreground">Select a car model to manage variants.</p>}
       </div>
     </div>
   </div>;
