@@ -53,6 +53,7 @@ export default function CarManager() {
       launch_year: editing.launch_year ? Number(editing.launch_year) : undefined,
       range_km: editing.range_km ? Number(editing.range_km) : undefined,
       colors: toList(editing.colors),
+      color_images: (() => { const parsed = JSON.parse(editing.color_images_json || "{}"); if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Colour image data must be a JSON object."); return parsed; })(),
       features: toList(editing.features),
       tags: toList(editing.tags),
     };
