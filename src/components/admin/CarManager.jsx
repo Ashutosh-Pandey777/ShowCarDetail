@@ -44,20 +44,18 @@ export default function CarManager() {
       // If the admin uploads gallery photos but no cover photo, use the first
       // gallery photo as the vehicle's primary card image.
       if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
-    const { model_name, color_images_text, ...vehicleFields } = editing;
-    const color_images = {};
-    String(color_images_text || "").split("\n").forEach(line => { const cut=line.indexOf("|    const { model_name, ...vehicleFields } = editing;
-    const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
-      price: Number(editing.price) || 0,
-      on_road_price: Number(editing.on_road_price) || undefined,
-      seating: editing.seating ? Number(editing.seating) : undefined,
-      safety_rating: editing.safety_rating ? Number(editing.safety_rating) : undefined,
-      launch_year: editing.launch_year ? Number(editing.launch_year) : undefined,
-      range_km: editing.range_km ? Number(editing.range_km) : undefined,
-      colors: toList(editing.colors),
-      features: toList(editing.features),
-      tags: toList(editing.tags),
-    };
+      const { model_name, ...vehicleFields } = editing;
+      const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
+        price: Number(editing.price) || 0,
+        on_road_price: Number(editing.on_road_price) || undefined,
+        seating: editing.seating ? Number(editing.seating) : undefined,
+        safety_rating: editing.safety_rating ? Number(editing.safety_rating) : undefined,
+        launch_year: editing.launch_year ? Number(editing.launch_year) : undefined,
+        range_km: editing.range_km ? Number(editing.range_km) : undefined,
+        colors: toList(editing.colors),
+        features: toList(editing.features),
+        tags: toList(editing.tags),
+      };
       if (editing.id) await base44.entities.Car.update(editing.id, data);
       else await base44.entities.Car.create(data);
       setEditing(null);
