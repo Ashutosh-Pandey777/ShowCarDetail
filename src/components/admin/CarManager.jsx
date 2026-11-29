@@ -4,7 +4,7 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import AdminModal, { Field, TextInput, TextArea, Select, toList } from "@/components/admin/AdminModal";
 
 const EMPTY = {
-  name: "", brand: "", brand_slug: "", condition: "New", body_type: "SUV", fuel_type: "Petrol",
+  name: "", brand: "", brand_slug: "", generation: "", condition: "New", body_type: "SUV", fuel_type: "Petrol",
   transmission: "Manual", price: "", on_road_price: "", mileage: "", engine: "",
   power: "", torque: "", seating: "", boot_space: "", safety_rating: "",
   launch_year: "", range_km: "", image_url: "", gallery: "", city: "", description: "",
@@ -130,6 +130,7 @@ export default function CarManager() {
               <Field label="Brand"><TextInput required value={editing.brand} onChange={(e) => setEditing({ ...editing, brand: e.target.value })} /></Field>
               <Field label="Car condition"><Select value={editing.condition || "New"} onChange={(e) => setEditing({ ...editing, condition: e.target.value })}>{["New","Used","Upcoming","Discontinued"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
               <Field label="Brand slug"><TextInput value={editing.brand_slug} onChange={(e) => setEditing({ ...editing, brand_slug: e.target.value })} /></Field>
+              <Field label="Generation (e.g. 2022–Present)"><TextInput value={editing.generation || ""} onChange={(e) => setEditing({ ...editing, generation: e.target.value })} /></Field>
               <Field label="City"><TextInput value={editing.city} onChange={(e) => setEditing({ ...editing, city: e.target.value })} /></Field>
               <Field label="Body type"><Select value={editing.body_type} onChange={(e) => setEditing({ ...editing, body_type: e.target.value })}>{["SUV","Compact SUV","Hatchback","Sedan","Compact Sedan","Coupe","Convertible","MUV","Luxury","Pickup","Minivan"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
               <Field label="Fuel type"><Select value={editing.fuel_type} onChange={(e) => setEditing({ ...editing, fuel_type: e.target.value })}>{["Petrol","Diesel","Electric","Hybrid","CNG"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
