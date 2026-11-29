@@ -148,6 +148,25 @@ export default function CarDetails() {
         )}
       </section>
 
+
+      {/* Model Variants */}
+      <section id="variants" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
+        <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Choose your variant</div>
+        <h2 className="font-heading text-2xl font-bold mb-6">{car.brand} {car.name} Variants</h2>
+        {Array.isArray(car.variants) && car.variants.length > 0 ? (
+          <div className="space-y-5">
+            <div className="overflow-x-auto rounded-xl border border-hairline">
+              <table className="w-full min-w-[620px] text-sm">
+                <thead className="bg-secondary"><tr><th className="p-3 text-left">Variant</th><th className="p-3 text-left">Price</th><th className="p-3 text-left">Fuel</th><th className="p-3 text-left">Transmission</th><th className="p-3 text-left">Mileage</th></tr></thead>
+                <tbody>{car.variants.map((v,i)=><tr key={i} className="border-t border-hairline"><td className="p-3 font-semibold">{v.name}</td><td className="p-3">₹{Number(v.price||0).toLocaleString("en-IN")}</td><td className="p-3">{v.fuel_type||"—"}</td><td className="p-3">{v.transmission||"—"}</td><td className="p-3">{v.mileage||"—"}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <h3 className="font-heading text-lg font-semibold">Compare Variants</h3>
+            <div className="grid gap-3 md:grid-cols-2">{car.variants.map((v,i)=><article key={i} className="rounded-xl border border-hairline bg-card p-4"><h4 className="font-semibold">{v.name}</h4><p className="mt-1 text-lg font-bold text-primary">₹{Number(v.price||0).toLocaleString("en-IN")}</p><p className="mt-2 text-sm text-muted-foreground">{[v.fuel_type,v.transmission,v.mileage,v.engine].filter(Boolean).join(" · ")}</p></article>)}</div>
+          </div>
+        ) : <p className="text-sm text-muted-foreground">Variants will appear here after adding them in Admin Dashboard → Car Specifications.</p>}
+      </section>
+
       {/* Features */}
       <section id="features" className="max-w-chassis mx-auto px-4 sm:px-6 py-12 border-t border-hairline">
         <div className="section-label mb-6"><span className="w-8 h-px bg-primary" />Equipment</div>
