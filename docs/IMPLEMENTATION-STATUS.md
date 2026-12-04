@@ -1,0 +1,3 @@
+# VahanHub relational migration status
+
+This feature branch contains the additive relational schema foundation, entity-specific image folder upload support, and backup/restore setup documentation. The legacy JSON API and existing tables remain in place. This is intentionally not a production cutover: the live SQL database and its uploaded files have not been accessed or backed up in this coding session, and the schema script does not itself migrate legacy JSON rows. Before cutover, implement and test the legacy EntityRecords mapper, relational read/write service, full backup/export endpoints, and restore verification against a restored copy of the actual database. Do not merge or deploy as a completed migration until those checks pass.
