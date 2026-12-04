@@ -12,6 +12,12 @@ public class FilesController(IWebHostEnvironment env) : ControllerBase
         "brand", "car", "bike", "scooter", "electric-vehicle",
         "commercial-vehicle", "review", "news", "gallery"
     };
+    private static readonly Dictionary<string, string> FolderNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["brand"] = "brands", ["car"] = "cars", ["bike"] = "bikes", ["scooter"] = "scooters",
+        ["electric-vehicle"] = "electric-vehicles", ["commercial-vehicle"] = "commercial-vehicles",
+        ["review"] = "reviews", ["news"] = "news", ["gallery"] = "gallery"
+    };
     private static readonly HashSet<string> AllowedImageTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "main", "gallery", "variant", "logo", "cover", "content"
@@ -64,7 +70,7 @@ public class FilesController(IWebHostEnvironment env) : ControllerBase
             : "unassigned";
 
         var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
-        var relativeFolder = Path.Combine("uploads", type + "s", owner, kind);
+        var relativeFolder = Path.Combine("uploads", FolderNames[type], owner, kind);
         var folder = Path.GetFullPath(Path.Combine(webRoot, relativeFolder));
         var uploadsRoot = Path.GetFullPath(Path.Combine(webRoot, "uploads")) + Path.DirectorySeparatorChar;
         if (!folder.StartsWith(uploadsRoot, StringComparison.OrdinalIgnoreCase))
