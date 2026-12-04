@@ -56,7 +56,7 @@ export const base44 = {
     CommercialVehicle:entityApi('CommercialVehicle'), CommercialVehicleGalleryImage:entityApi('CommercialVehicleGalleryImage'),
     Visit:entityApi('Visit'), Review:entityApi('Review'), User:entityApi('User'), Contact:entityApi('Contact'), News:entityApi('News')
   },
-  integrations:{Core:{UploadFile:async({file})=>request('/files/upload',{method:'POST',body:(()=>{const form=new FormData();form.append('file',file);return form;})()})}},
+  integrations:{Core:{UploadFile:async({file,entityType,entityId,imageType})=>request('/files/upload',{method:'POST',body:(()=>{const form=new FormData();form.append('file',file);if(entityType)form.append('entityType',entityType);if(entityId)form.append('entityId',entityId);if(imageType)form.append('imageType',imageType);return form;})()})}},
   auth:{
     me:()=>request('/auth/me'),
     loginViaEmailPassword:async(email,password)=>{
