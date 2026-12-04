@@ -74,7 +74,7 @@ CREATE TABLE dbo.VehicleVariants (
     CONSTRAINT FK_VehicleVariants_Vehicles FOREIGN KEY(VehicleId) REFERENCES dbo.Vehicles(Id) ON DELETE CASCADE,
     CONSTRAINT CK_VehicleVariants_Extra CHECK (ISJSON(ExtraData)=1)
 );
-CREATE INDEX IX_VehicleVariants_VehicleId ON dbo.VehicleVariants(VehicleId);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_VehicleVariants_VehicleId' AND object_id=OBJECT_ID('dbo.VehicleVariants')) CREATE INDEX IX_VehicleVariants_VehicleId ON dbo.VehicleVariants(VehicleId);
 
 IF OBJECT_ID('dbo.SpecificationSections','U') IS NULL
 CREATE TABLE dbo.SpecificationSections (
@@ -112,7 +112,7 @@ CREATE TABLE dbo.VehicleImages (
     CONSTRAINT FK_VehicleImages_Vehicles FOREIGN KEY(VehicleId) REFERENCES dbo.Vehicles(Id) ON DELETE CASCADE,
     CONSTRAINT FK_VehicleImages_Variants FOREIGN KEY(VariantId) REFERENCES dbo.VehicleVariants(Id)
 );
-CREATE INDEX IX_VehicleImages_VehicleId ON dbo.VehicleImages(VehicleId, ImageType, SortOrder);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_VehicleImages_VehicleId' AND object_id=OBJECT_ID('dbo.VehicleImages')) CREATE INDEX IX_VehicleImages_VehicleId ON dbo.VehicleImages(VehicleId, ImageType, SortOrder);
 
 IF OBJECT_ID('dbo.VehicleColours','U') IS NULL
 CREATE TABLE dbo.VehicleColours (
