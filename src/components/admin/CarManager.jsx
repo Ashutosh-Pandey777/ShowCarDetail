@@ -31,21 +31,9 @@ export default function CarManager() {
     setSaving(true);
     setFormError("");
     try {
-      let imageUrl = editing.image_url;
-      let galleryUrls = toList(editing.gallery);
-      if (imageFile) {
-        const uploaded = await base44.integrations.Core.UploadFile({ file: imageFile });
-        imageUrl = uploaded.file_url;
-      }
-      for (const file of galleryFiles) {
-        const uploaded = await base44.integrations.Core.UploadFile({ file });
-        galleryUrls.push(uploaded.file_url);
-      }
-      // If the admin uploads gallery photos but no cover photo, use the first
-      // gallery photo as the vehicle's primary card image.
-      if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
       const { model_name, ...vehicleFields } = editing;
-      const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
+      const data = {
+        ...vehicleFields,
         price: Number(editing.price) || 0,
         on_road_price: Number(editing.on_road_price) || undefined,
         seating: editing.seating ? Number(editing.seating) : undefined,
@@ -56,8 +44,38 @@ export default function CarManager() {
         features: toList(editing.features),
         tags: toList(editing.tags),
       };
-      if (editing.id) await base44.entities.Car.update(editing.id, data);
-      else await base44.entities.Car.create(data);
+
+      // Create/update the vehicle first so uploads can be stored under its stable ID.
+      let savedVehicle;
+      if (editing.id) {
+        savedVehicle = await base44.entities.Car.update(editing.id, data);
+      } else {
+        savedVehicle = await base44.entities.Car.create(data);
+      }
+      const vehicleId = savedVehicle?.id || editing.id;
+      if (!vehicleId) throw new Error("Vehicle was saved, but its ID was not returned. Please reload before uploading images.");
+
+      let imageUrl = editing.image_url || "";
+      let galleryUrls = toList(editing.gallery);
+      if (imageFile) {
+        const uploaded = await base44.integrations.Core.UploadFile({
+          file: imageFile, entityType: "car", entityId: vehicleId, imageType: "main"
+        });
+        imageUrl = uploaded.file_url;
+      }
+      for (const file of galleryFiles) {
+        const uploaded = await base44.integrations.Core.UploadFile({
+          file, entityType: "car", entityId: vehicleId, imageType: "gallery"
+        });
+        galleryUrls.push(uploaded.file_url);
+      }
+      if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
+
+      await base44.entities.Car.update(vehicleId, {
+        image_url: imageUrl,
+        gallery: galleryUrls,
+      });
+
       setEditing(null);
       setImageFile(null);
       setGalleryFiles([]);
