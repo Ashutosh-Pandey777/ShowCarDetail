@@ -6,7 +6,14 @@ export default function CategoryImageManager({entity,title,category}) {
  const [items,setItems]=useState(null),[file,setFile]=useState(null),[caption,setCaption]=useState(''),[section,setSection]=useState('Featured'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=async()=>setItems(await base44.entities[entity].list('-created_date',300));
  useEffect(()=>{load().catch(()=>setItems([]));},[entity]);
- const upload=async e=>{e.preventDefault();if(!file)return;setBusy(true);setError('');try{const {file_url}=await base44.integrations.Core.UploadFile({file});await base44.entities[entity].create({title:caption||file.name,image_url:file_url,section,category,active:true});setCaption('');setFile(null);await load();}catch(err){setError(err.message||'Upload failed')}finally{setBusy(false)}};
+ const upload=async e=>{e.preventDefault();if(!file)return;setBusy(true);setError('');try{
+  const typeMap={'Bike':'bike','Scooty':'scooter','Electric Vehicle':'electric-vehicle','Commercial Vehicle':'commercial-vehicle'};
+  const entityType=typeMap[category]||'gallery';
+  const record=await base44.entities[entity].create({title:caption||file.name,image_url:'',section,category,active:true});
+  const {file_url}=await base44.integrations.Core.UploadFile({file,entityType,entityId:record.id,imageType:'gallery'});
+  await base44.entities[entity].update(record.id,{image_url:file_url});
+  setCaption('');setFile(null);await load();
+ }catch(err){setError(err.message||'Upload failed')}finally{setBusy(false)}};
  const toggle=async x=>{await base44.entities[entity].update(x.id,{active:!x.active});await load()};
  const remove=async id=>{if(confirm('Delete this image?')){await base44.entities[entity].delete(id);await load()}};
  if(!items)return <Loader2 className="animate-spin"/>;
