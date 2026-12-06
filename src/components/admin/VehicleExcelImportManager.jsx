@@ -132,21 +132,27 @@ function parseWorkbook(buffer, knownBrands) {
     const featureSheetName = workbook.SheetNames.find(name => /features?$/i.test(name.trim()) && norm(name).includes(norm(identity.model)));
     let featureColumns = [];
     let featureRows = [];
+    let featureSourceNotes = [];
+    let petrolCngOnlyFeatures = false;
     if (featureSheetName) {
       const featureMatrix = rowsOf(workbook.Sheets[featureSheetName]);
       const featureHeaderIndex = findHeader(featureMatrix, ["Category", "Feature"]);
       if (featureHeaderIndex >= 0) {
         featureColumns = featureMatrix[featureHeaderIndex].map(text);
         featureRows = featureMatrix.slice(featureHeaderIndex + 1);
+        featureSourceNotes = featureMatrix.slice(0, featureHeaderIndex).flat().map(text).filter(Boolean);
+        petrolCngOnlyFeatures = featureSourceNotes.some(note => /petrol\\s*\\/\\s*cng trims only/i.test(note));
       } else warnings.push(identity.brand + " " + identity.model + ": Features sheet ka Category/Feature header nahi mila.");
     } else warnings.push(identity.brand + " " + identity.model + ": Features sheet nahi mili; specifications import hongi, features nahi.");
 
     const featureTrimColumns = featureColumns.map((name, index) => ({ name, index })).filter(item => item.index >= 2 && item.name);
     for (const variant of variants) {
-      const matchedTrim = featureTrimColumns
+      const hybridExcluded = petrolCngOnlyFeatures && /strong\\s*hybrid/i.test(variant.fuel_type);
+      const matchedTrim = hybridExcluded ? null : featureTrimColumns
         .filter(item => norm(variant.name).startsWith(norm(item.name)))
         .sort((a, b) => norm(b.name).length - norm(a.name).length)[0];
       const specs = [];
+      if (hybridExcluded) warnings.push(identity.brand + " " + identity.model + " / " + variant.name + ": source note ke mutabik feature sheet petrol/CNG trims ke liye hai; hybrid features import nahi kiye.");
       if (commonSpecs.length) specs.push({ section: "Engine & General Specs", items: commonSpecs.map(item => ({ label: item.label, value: item.value })) });
       if (matchedTrim) {
         let currentCategory = "Features";
@@ -169,7 +175,11 @@ function parseWorkbook(buffer, knownBrands) {
 
     const bodyType = commonSpecs.find(item => norm(item.label) === "bodytype")?.value || "";
     const startingPrice = commonSpecs.find(item => /ex.?showroom starting price/i.test(item.label))?.value || "";
-    const sourceNotes = rows.slice(0, headerIndex).map(row => text(row.find(value => text(value)))).filter(Boolean);
+    const sourceNotes = [
+      ...rows.slice(0, headerIndex).map(row => text(row.find(value => text(value)))).filter(Boolean),
+      ...commonRows.slice(0, Math.max(0, commonHeaderIndex)).map(row => text(row.find(value => text(value)))).filter(Boolean),
+      ...featureSourceNotes
+    ];
     models.push({
       brand: identity.brand,
       name: identity.model,
