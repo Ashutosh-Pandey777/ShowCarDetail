@@ -11,7 +11,7 @@ const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: 
 
 function buildFronxCar(existing = null) {
   const variants = fronxSource.variants.map((sourceVariant, variantIndex) => ({
-    name: sourceVariant.name.replace(/^Fronx\\s+/i, ""),
+    name: sourceVariant.name.replace(/^Fronx\s+/i, ""),
     price: Number(String(sourceVariant.sourceListedPrice || "").replace(/[^0-9.]/g, "")) * 100000 || 0,
     fuel_type: sourceVariant.fuelType || "Petrol",
     transmission: sourceVariant.transmission || "",
@@ -23,7 +23,7 @@ function buildFronxCar(existing = null) {
     specifications: fronxSource.specificationSections.map(section => ({
       section: section.name,
       items: section.items.map(item => ({
-        label: String(item.name || "").replace(/\\s*\\(Know More\\)/g, ""),
+        label: String(item.name || "").replace(/\s*\(Know More\)/g, ""),
         value: item.values?.[variantIndex] == null ? "" : String(item.values[variantIndex])
       }))
     }))
@@ -157,7 +157,8 @@ export default function CarSpecificationManager() {
   const [search, setSearch] = useState("");
   const [activeVariant, setActiveVariant] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);\n  const [importingFronx, setImportingFronx] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [importingFronx, setImportingFronx] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
