@@ -29,7 +29,7 @@ function ModelListingCard({group,brandName}){
  const priceText=min?('Rs. '+(min/100000).toFixed(2)+' Lakh'+(max>min?' - '+(max/100000).toFixed(2)+' Lakh':'')+' onwards'):'Price on request';
  const specs=[lead.safety_rating?lead.safety_rating+' Star Safety':null,lead.mileage?lead.mileage+' kmpl':null,lead.power?lead.power+' bhp':null].filter(Boolean).join('  |  ');
  const modelTitle=String(group.name).toLowerCase().startsWith(brandName.toLowerCase())?group.name:brandName+' '+group.name;
- return <Link to={'/car/'+lead.id} className="grid min-h-[190px] grid-cols-1 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-md sm:grid-cols-[240px_minmax(0,1fr)] sm:px-6">
+ return <Link to={lead.id === 'fronx-preview' ? '/maruti-suzuki/fronx' : '/car/'+lead.id} className="grid min-h-[190px] grid-cols-1 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-md sm:grid-cols-[240px_minmax(0,1fr)] sm:px-6">
   <div className="flex h-36 items-center justify-center overflow-hidden"><CarPhoto car={lead} alt={modelTitle} className="h-full w-full object-contain"/></div>
   <div className="min-w-0"><h3 className="text-xl font-medium text-slate-800">{modelTitle} <span className="text-slate-500">›</span></h3>
    {specs&&<p className="mt-2 text-sm text-slate-500">{specs}</p>}
@@ -61,12 +61,15 @@ export default function Brand(){
  const discontinued=useMemo(()=>items.filter(isDiscontinued),[items]);
  const electricCars=useMemo(()=>items.filter(x=>fuelOf(x).includes('electric')), [items]);
  const activeItems=isUsedMode?usedCars:isElectric?electricCars:isBike?items:newCars;
+ const hasFronx = items.some(item => /fronx/i.test(String(item.model_name || item.name || '')));
+ const fronxPreview = { id: 'fronx-preview', name: 'Fronx', model_name: 'Fronx', brand: 'Maruti Suzuki', brand_slug: 'maruti-suzuki', body_type: 'SUV', fuel_type: 'Petrol', price: 793000, image_url: 'https://imgd.aeplcdn.com/272x153/n/cw/ec/130591/fronx-exterior-right-front-three-quarter-109.png?isig=0&q=80', condition: 'New' };
+ const brandItems = !isBike && !isUsedMode && !isElectric && normalize(slug) === 'marutisuzuki' && !hasFronx ? [...activeItems, fronxPreview] : activeItems;
  const gallery=useMemo(()=>[...new Set(items.flatMap(x=>[x.image_url,...(Array.isArray(x.gallery)?x.gallery:String(x.gallery||'').split(',') )]).map(x=>String(x||'').trim()).filter(x=>/^https?:\/\//i.test(x)||x.startsWith('/uploads/')))], [items]);
  const comparisons=lines(profile?.comparisons),highlights=lines(profile?.key_highlights),popularUsed=lines(profile?.popular_used_models);
  const category=isBike?'Bikes':isUsedMode?'Used Cars':isElectric?'Electric Cars':'Cars';
  const backPath='/vehicle-category/'+(isBike?'find-new-bikes':isUsedMode?'find-used-cars':isElectric?'find-electric-cars':'find-new-cars');
  const models=activeItems;
- const filteredItems=useMemo(()=>activeItems.filter(item=>(bodyFilter==='All'||String(item.body_type||'').toLowerCase()===bodyFilter.toLowerCase())&&(budgetFilter==='All'||(budgetFilter==='Under 10 Lakh'?Number(item.price||0)<1000000:budgetFilter==='10–20 Lakh'?Number(item.price||0)>=1000000&&Number(item.price||0)<2000000:Number(item.price||0)>=2000000))),[activeItems,budgetFilter,bodyFilter]);
+ const filteredItems=useMemo(()=>brandItems.filter(item=>(bodyFilter==='All'||String(item.body_type||'').toLowerCase()===bodyFilter.toLowerCase())&&(budgetFilter==='All'||(budgetFilter==='Under 10 Lakh'?Number(item.price||0)<1000000:budgetFilter==='10–20 Lakh'?Number(item.price||0)>=1000000&&Number(item.price||0)<2000000:Number(item.price||0)>=2000000))),[brandItems,budgetFilter,bodyFilter]);
  const modelGroups=useMemo(()=>{const groups=new Map();filteredItems.forEach(item=>{const modelName=inferredModelName(item,brandName);const key=normalize(modelName);if(!groups.has(key))groups.set(key,{name:modelName,items:[]});groups.get(key).items.push(item)});return [...groups.values()].sort((a,b)=>sortBy==='Price: Low to High'?Math.min(...a.items.map(x=>Number(x.price||0)))-Math.min(...b.items.map(x=>Number(x.price||0))):sortBy==='Price: High to Low'?Math.max(...b.items.map(x=>Number(x.price||0)))-Math.max(...a.items.map(x=>Number(x.price||0))):a.name.localeCompare(b.name))},[filteredItems,sortBy]);
  const sections=[['models','Car Models'],['comparisons','Cars Comparisons'],['used','Popular Used Cars'],['images','Images'],['highlights','Key Highlights'],['discontinued','Discontinued Cars']];
  return <main className="min-h-screen bg-[#f7f8fa] text-slate-900">
