@@ -20,6 +20,15 @@ const moneyInRupees = value => {
   const number = raw.match(/[0-9]+(?:\.[0-9]+)?/);
   return number ? Number(number[0]) : 0;
 };
+const amountFromColumn = (value, header) => {
+  const raw = text(value).replace(/,/g, "");
+  if (!raw) return 0;
+  if (/lakh/i.test(String(header || "")) && !/lakh/i.test(raw)) {
+    const number = raw.match(/[0-9]+(?:\\.[0-9]+)?/);
+    return number ? Number(number[0]) * 100000 : 0;
+  }
+  return moneyInRupees(raw);
+};
 const featureValue = value => {
   const raw = text(value);
   if (!raw) return "No";
