@@ -9,6 +9,7 @@ export default function FronxPreview() {
   const [activeVariant, setActiveVariant] = useState(0);
   const [expanded, setExpanded] = useState({});
   const variant = source.variants[activeVariant];
+  const finance = source.financeSourceText.find(item => item.variantIndex === activeVariant)?.text || 'EMI not available in source';
   const groupedSpecs = useMemo(() => source.specificationSections.map((section, index) => ({
     ...section,
     key: `${section.name}-${section.sourceTableIndex}-${index}`,
@@ -30,7 +31,7 @@ export default function FronxPreview() {
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">Fronx Variants</h2><p className="mt-1 text-sm text-slate-500">Select a variant to view its extracted specifications.</p></div><span className="text-xs text-slate-500">{activeVariant + 1} / {source.variants.length}</span></div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{source.variants.map((item, index) => <button key={item.name} onClick={() => setActiveVariant(index)} className={`rounded-xl border p-3 text-left transition ${activeVariant === index ? 'border-red-500 bg-red-50 ring-1 ring-red-200' : 'border-slate-200 hover:border-slate-400'}`}><p className="text-sm font-bold">{item.name.replace('Fronx ', '')}</p><p className="mt-2 text-lg font-extrabold">{item.sourceListedPrice || 'Price not available'}</p><p className="mt-1 text-xs text-slate-500">{item.engine} · {item.transmission}</p></button>)}</div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[['Engine capacity',variant.engineCapacity],['Max power',variant.maxPower],['Fuel type',variant.fuelType],['Transmission',variant.transmission]].map(([label,value])=><div key={label} className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 font-semibold">{value || '—'}</p></div>)}</div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{[['Engine capacity',variant.engineCapacity],['Max power',variant.maxPower],['Fuel type',variant.fuelType],['Transmission',variant.transmission],['Source EMI',finance]].map(([label,value])=><div key={label} className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">{label}</p><p className="mt-1 font-semibold">{value || '—'}</p></div>)}</div>
       </section>
       <section className="mt-6 space-y-3">
         <div><h2 className="text-xl font-extrabold">Specifications & Features</h2><p className="mt-1 text-sm text-slate-500">Blank values are shown as “Not available in source”; no values have been assumed.</p></div>
