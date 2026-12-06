@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { LayoutDashboard, Car, Bike, Zap, Truck, BadgeCheck, Star, Newspaper, Mail, Eye, ImageIcon, ArrowLeft, Wallet } from "lucide-react";
+import { LayoutDashboard, Car, Bike, Zap, Truck, BadgeCheck, Star, Newspaper, Mail, Eye, ImageIcon, ArrowLeft, Wallet, FileSpreadsheet } from "lucide-react";
 import AdminStats from "@/components/admin/AdminStats";
 import CarManager from "@/components/admin/CarManager";
 import CarSpecificationManager from "@/components/admin/CarSpecificationManager";
+import VehicleExcelImportManager from "@/components/admin/VehicleExcelImportManager";
 import BrandManager from "@/components/admin/BrandManager";
 import ReviewManager from "@/components/admin/ReviewManager";
 import NewsManager from "@/components/admin/NewsManager";
@@ -25,6 +26,7 @@ const NAV = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "cars", label: "Cars", icon: Car },
   { id: "car-specifications", label: "Car Specifications", icon: Car },
+  { id: "bulk-car-import", label: "Bulk Excel Import", icon: FileSpreadsheet },
   { id: "gallery", label: "Car Images", icon: ImageIcon },
   { id: "bikes", label: "Bikes", icon: Bike },
   { id: "bike-images", label: "Bike Images", icon: ImageIcon },
@@ -89,6 +91,7 @@ export default function Admin() {
             {active === "overview" && <AdminStats onNavigate={setActive} />}
             {active === "cars" && <CarManager />}
             {active === "car-specifications" && <CarSpecificationManager />}
+            {active === "bulk-car-import" && <VehicleExcelImportManager />}
             {active === "brands" && <BrandManager />}
             {active === "reviews" && <ReviewManager />}
             {active === "news" && <NewsManager />}
