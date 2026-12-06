@@ -90,8 +90,10 @@ function parseWorkbook(buffer, knownBrands) {
       const fuel = text(cell(row, headers, ["Fuel", "Fuel Type"]));
       const transmission = text(cell(row, headers, ["Transmission"]));
       if (!fuel || !transmission) errors.push(identity.brand + " " + identity.model + " / " + name + ": Fuel aur Transmission required hain.");
-      const onRoadRaw = cell(row, headers, ["On-road price, New Delhi (Rs lakh)", "On-road Price (Rs lakh)", "On-road Price"]);
-      const exShowroomRaw = cell(row, headers, ["Ex-showroom price (Rs lakh)", "Ex-showroom Price", "Price"]);
+      const onRoadHeader = headers.find(h => ["On-road price, New Delhi (Rs lakh)", "On-road Price (Rs lakh)", "On-road Price"].some(a => norm(h) === norm(a))) || "";
+      const exShowroomHeader = headers.find(h => ["Ex-showroom price (Rs lakh)", "Ex-showroom Price", "Price"].some(a => norm(h) === norm(a))) || "";
+      const onRoadRaw = onRoadHeader ? row[headers.indexOf(onRoadHeader)] : "";
+      const exShowroomRaw = exShowroomHeader ? row[headers.indexOf(exShowroomHeader)] : "";
       const explicitPriceHeader = headers.some(h => /ex.?showroom/i.test(h) || norm(h) === "price");
       const variant = {
         name,
@@ -101,8 +103,8 @@ function parseWorkbook(buffer, knownBrands) {
         power: text(cell(row, headers, ["Power (bhp)", "Power"])),
         engine: text(cell(row, headers, ["Engine", "Engine Capacity"])),
         torque: text(cell(row, headers, ["Torque", "Torque (Nm)"])),
-        price: explicitPriceHeader ? moneyInRupees(exShowroomRaw) : 0,
-        on_road_price: moneyInRupees(onRoadRaw),
+        price: explicitPriceHeader ? amountFromColumn(exShowroomRaw, exShowroomHeader) : 0,
+        on_road_price: amountFromColumn(onRoadRaw, onRoadHeader),
         on_road_price_label: onRoadRaw ? text(onRoadRaw) + (/[a-z]/i.test(text(onRoadRaw)) ? "" : " lakh") : "",
         colors: [],
         specifications: []
@@ -115,7 +117,7 @@ function parseWorkbook(buffer, knownBrands) {
     }
 
     const commonColumn = commonHeaders.findIndex((header, index) => index > 0 && norm(header) === norm(identity.model));
-    const commonSpecs = commonColumn >= 0 ? commonData.map(row => ({ label: text(row[0]), value: text(row[commonColumn]) })).filter(item => item.label && item.value) : [];
+    const commonSpecs = commonColumn >= 0 ? commonData.map(row => ({ label: text(row[0]), value: text(row[commonColumn]) })).filter(item => item.label && item.value && norm(item.label) !== "photos") : [];
     if (commonHeaderIndex >= 0 && commonColumn < 0) warnings.push(identity.brand + " " + identity.model + ": Common Specs sheet mein is model ka exact column nahi mila.");
 
     const featureSheetName = workbook.SheetNames.find(name => /features?$/i.test(name.trim()) && norm(name).includes(norm(identity.model)));
