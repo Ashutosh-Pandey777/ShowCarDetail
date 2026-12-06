@@ -998,3 +998,1070 @@
             "Centre Glovebox Lamp, Reading Lamp,"
           ]
         },
+        {
+          "name": "Ambient Interior Lighting (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Puddle Lamps (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 10,
+      "items": [
+        {
+          "name": "Brakes (Know More)",
+          "values": [
+            "Disc (Front), Drum (Rear)",
+            "Disc (Front), Drum (Rear)",
+            "Disc (Front), Drum (Rear)",
+            "Disc (Front), Drum (Rear)"
+          ]
+        },
+        {
+          "name": "Anti-Lock Braking System (ABS) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Brake Assist (BA) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Electronic Brake-force Distribution (EBD) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Electronic Stability Program (ESP) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Traction Control System (TC/TCS) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Hill Hold Control (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Hill Descent Control (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Limited Slip Differential (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Differential Lock (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Four-Wheel-Drive (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 11,
+      "items": [
+        {
+          "name": "Engine Immobiliser (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Central Locking (Know More)",
+          "values": [
+            "Keyless",
+            "Keyless",
+            "Keyless",
+            "Keyless"
+          ]
+        },
+        {
+          "name": "Child Safety Lock (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Speed Sensing Door Lock (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 12,
+      "items": [
+        {
+          "name": "Anti-glare ORVMs",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Exterior Door (Know More)",
+          "values": [
+            "Body Coloured Door Handles",
+            "Body Coloured Door Handles",
+            "Body Coloured Door Handles",
+            "Body Coloured Door Handles"
+          ]
+        },
+        {
+          "name": "Interior Door Handles Finish",
+          "values": [
+            "Black",
+            "Black",
+            "Black",
+            "Chrome"
+          ]
+        },
+        {
+          "name": "Power Windows (Know More)",
+          "values": [
+            "Front & Rear Power Windows, Driver One-touch up/down",
+            "Front & Rear Power Windows, Driver One-touch up/down",
+            "Front & Rear Power Windows, Driver One-touch up/down",
+            "Front & Rear Power Windows, Driver One-touch up/down"
+          ]
+        },
+        {
+          "name": "Door Pockets (Know More)",
+          "values": [
+            "Front & Rear",
+            "Front & Rear",
+            "Front & Rear",
+            "Front & Rear"
+          ]
+        },
+        {
+          "name": "Scuff Plates (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Inside Rear View Mirror (iRVM) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "ORVM (Outside Rear View Mirrors) (Know More)",
+          "values": [
+            "Body-Coloured finish ORVM Colour",
+            "Body-Coloured finish, Turn Indicators on ORVMs",
+            "Body-Coloured finish, Turn Indicators on ORVMs",
+            "Body-Coloured finish, Turn Indicators on ORVMs"
+          ]
+        },
+        {
+          "name": "Adjustable ORVMs (Know More)",
+          "values": [
+            "Externally Adjustable",
+            "Electrically Adjustable & Retractable",
+            "Electrically Adjustable & Retractable",
+            "Auto Folding"
+          ]
+        },
+        {
+          "name": "Integrated Washer Jets with Wiper (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rain-sensing Wipers (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rear Wiper (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Boot Opener (Know More)",
+          "values": [
+            "Cabin-Release",
+            "Cabin-Release",
+            "Cabin-Release",
+            "Cabin-Release"
+          ]
+        },
+        {
+          "name": "Rear Defogger (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 13,
+      "items": [
+        {
+          "name": "Infotainment Screen (Know More)",
+          "values": [
+            null,
+            "7\" Touch-screen Display",
+            "7\" Touch-screen Display",
+            "9\" Touch-screen Display"
+          ]
+        },
+        {
+          "name": "Audio System (Know More)",
+          "values": [
+            null,
+            "4 Speakers",
+            "4 Speakers",
+            "6 Speakers"
+          ]
+        },
+        {
+          "name": "AM/FM Radio (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Steering-Mounted Controls (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Integrated (in-dash) Music System (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Bluetooth Compatibility (Know More)",
+          "values": [
+            null,
+            "Phone Calls & Audio Streaming",
+            "Phone Calls & Audio Streaming",
+            "Phone Calls & Audio Streaming"
+          ]
+        },
+        {
+          "name": "Smart Connectivity (Know More)",
+          "values": [
+            null,
+            "Android Auto (Wireless) & Apple CarPlay (Wireless)",
+            "Android Auto (Wireless) & Apple CarPlay (Wireless)",
+            "Android Auto (Wireless) & Apple CarPlay (Wireless)"
+          ]
+        },
+        {
+          "name": "WiFi Hotspot (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Voice Command (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Voice Assistant (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            "Alexa"
+          ]
+        },
+        {
+          "name": "Gesture Control (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Input Methods (Know More)",
+          "values": [
+            null,
+            "Bluetooth Compatibility (Phone Calls & Audio Streaming), AUX Compatibility",
+            "Bluetooth Compatibility (Phone Calls & Audio Streaming), AUX Compatibility",
+            "Bluetooth Compatibility (Phone Calls & Audio Streaming), AUX Compatibility"
+          ]
+        },
+        {
+          "name": "GPS Navigation System (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Wireless Charger (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Summon Mode (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 14,
+      "items": [
+        {
+          "name": "Seat Upholstery (Know More)",
+          "values": [
+            "Fabric",
+            "Fabric",
+            "Fabric",
+            "Fabric"
+          ]
+        },
+        {
+          "name": "Driver Seat Adjustment (Know More)",
+          "values": [
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)",
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)",
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)",
+            "8 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down, seat height: up / down)"
+          ]
+        },
+        {
+          "name": "Front Passenger Seat Adjustment (Know More)",
+          "values": [
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)",
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)",
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)",
+            "6 way manually adjustable (seat: forward / back, backrest tilt: forward / back, headrest: up / down)"
+          ]
+        },
+        {
+          "name": "Second Row Seat Adjustment (Know More)",
+          "values": [
+            "2 way manually adjustable (headrest: up / down)",
+            "2 way manually adjustable (headrest: up / down)",
+            "2 way manually adjustable (headrest: up / down)",
+            "2 way manually adjustable (headrest: up / down)"
+          ]
+        },
+        {
+          "name": "Ventilated Seats",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Massage Seats (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Interior (Know More)",
+          "values": [
+            "Dual Tone",
+            "Dual Tone",
+            "Dual Tone",
+            "Dual Tone"
+          ]
+        },
+        {
+          "name": "Headrests (Know More)",
+          "values": [
+            "Front & Rear",
+            "Front & Rear",
+            "Front & Rear",
+            "Front & Rear"
+          ]
+        },
+        {
+          "name": "Front Seatback Pockets (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Driver Armrest (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rear Armrest (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Split Rear Seat (Know More)",
+          "values": [
+            "60:40",
+            "60:40",
+            "60:40",
+            "60:40"
+          ]
+        },
+        {
+          "name": "Folding Rear Seat (Know More)",
+          "values": [
+            "Flat",
+            "Flat",
+            "Flat",
+            "Flat"
+          ]
+        },
+        {
+          "name": "Split Third Row Seat (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Active headrest (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rear Passenger Seat Type (Know More)",
+          "values": [
+            "Bench",
+            "Bench",
+            "Bench",
+            "Bench"
+          ]
+        },
+        {
+          "name": "Third Row Seat Type (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rear Parcel Tray (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 15,
+      "items": [
+        {
+          "name": "Emergency Call Button (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Find My Car (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Auto Crash Alert (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Find and Book Parking Slot (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "In-Car Payment (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Check Vehicle Status via App (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Remote Car Lock/Unlock via App (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Remote Engine Start/Stop (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Remote Parking with Key (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Remote AC: On / Off via App (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Remote Sunroof: Open / Close via App (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Car Light Flashing & Honking via App (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Over The Air (OTA) Updates (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Geo-fence (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Alexa Compatibility (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 16,
+      "items": [
+        {
+          "name": "Fuel Consumption (Know More)",
+          "values": [
+            "Average Fuel Consumption & Distance to Empty",
+            "Average Fuel Consumption & Distance to Empty",
+            "Average Fuel Consumption & Distance to Empty",
+            "Average Fuel Consumption, Distance to Empty & Low Fuel Level Warning"
+          ]
+        },
+        {
+          "name": "Low Battery Warning (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Instrument Cluster Screen (Know More)",
+          "values": [
+            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
+            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
+            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
+            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness"
+          ]
+        },
+        {
+          "name": "Trip Meter (Know More)",
+          "values": [
+            "2 Trips Electronic",
+            "2 Trips Electronic",
+            "2 Trips Electronic",
+            "2 Trips Electronic"
+          ]
+        },
+        {
+          "name": "Door Ajar Warning (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Average Speed (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Heads Up Display (HUD) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Tachometer (Know More)",
+          "values": [
+            "Analogue",
+            "Analogue",
+            "Analogue",
+            "Analogue"
+          ]
+        },
+        {
+          "name": "Gear Indicator (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Gear Shift Indicator (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Clock (Know More)",
+          "values": [
+            "Digital",
+            "Digital",
+            "Digital",
+            "Digital"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 17,
+      "items": [
+        {
+          "name": "Bottle Holder in Doors (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Cup Holders (Know More)",
+          "values": [
+            "Cupholders in Front Only",
+            "Cupholders in Front Only",
+            "Cupholders in Front Only",
+            "Cupholders in Front Only"
+          ]
+        },
+        {
+          "name": "Utility Recess On Dashboard (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Cooled Glovebox (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Sunglass Holder (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Driver Armrest Storage (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Third Row Cup Holders (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 18,
+      "items": [
+        {
+          "name": "Driveline Disconnect (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Hub Lock (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Washable Floor with Drain Plugs (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Welded Tow Hooks (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Tow Hitch Protection (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Roll Cage (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Gyro Meter (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Brake Locking Differential (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Crawl Control (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warranty",
+      "sourceTableIndex": 19,
+      "items": [
+        {
+          "name": "Vehicle Warranty (Know More)",
+          "values": [
+            "3 Year / 100,000 Km",
+            "3 Year / 100,000 Km",
+            "3 Year / 100,000 Km",
+            "3 Year / 100,000 Km"
+          ]
+        }
+      ]
+    }
+  ],
+  "colours": [
+    "Nexa Blue (Celestial)",
+    "Arctic White",
+    "Splendid Silver",
+    "Grandeur Grey",
+    "Earthen Brown",
+    "Opulent Red",
+    "Bluish Black"
+  ],
+  "sourceImageUrls": [
+    "https://imgd.aeplcdn.com/272x153/n/cw/ec/130591/fronx-exterior-right-front-three-quarter-109.png?isig=0&q=80"
+  ],
+  "brochure": {
+    "buttonText": "Download Maruti Suzuki Fronx Brochure",
+    "pdfUrl": null
+  },
+  "reviewSummary": [
+    {
+      "variantIndex": 0,
+      "overall": "4.6 /5 91 Ratings"
+    },
+    {
+      "variantIndex": 1,
+      "overall": "4.7 /5 27 Ratings"
+    },
+    {
+      "variantIndex": 2,
+      "overall": "4.7 /5 51 Ratings"
+    },
+    {
+      "variantIndex": 3,
+      "overall": "4.7 /5 30 Ratings"
+    }
+  ],
+  "completeness": {
+    "allVariantsConfirmed": false,
+    "galleryComplete": false,
+    "brochurePdfAvailable": false,
+    "missingValuesAreNull": true
+  }
+}
