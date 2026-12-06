@@ -61,9 +61,7 @@ export default function Brand(){
  const discontinued=useMemo(()=>items.filter(isDiscontinued),[items]);
  const electricCars=useMemo(()=>items.filter(x=>fuelOf(x).includes('electric')), [items]);
  const activeItems=isUsedMode?usedCars:isElectric?electricCars:isBike?items:newCars;
- const hasFronx = items.some(item => /fronx/i.test(String(item.model_name || item.name || '')));
- const fronxPreview = { id: 'fronx-preview', name: 'Fronx', model_name: 'Fronx', brand: 'Maruti Suzuki', brand_slug: 'maruti-suzuki', body_type: 'SUV', fuel_type: 'Petrol', price: 793000, image_url: 'https://imgd.aeplcdn.com/272x153/n/cw/ec/130591/fronx-exterior-right-front-three-quarter-109.png?isig=0&q=80', condition: 'New' };
- const brandItems = !isBike && !isUsedMode && !isElectric && normalize(slug) === 'marutisuzuki' && !hasFronx ? [...activeItems, fronxPreview] : activeItems;
+ const brandItems = activeItems;
  const gallery=useMemo(()=>[...new Set(items.flatMap(x=>[x.image_url,...(Array.isArray(x.gallery)?x.gallery:String(x.gallery||'').split(',') )]).map(x=>String(x||'').trim()).filter(x=>/^https?:\/\//i.test(x)||x.startsWith('/uploads/')))], [items]);
  const comparisons=lines(profile?.comparisons),highlights=lines(profile?.key_highlights),popularUsed=lines(profile?.popular_used_models);
  const category=isBike?'Bikes':isUsedMode?'Used Cars':isElectric?'Electric Cars':'Cars';
