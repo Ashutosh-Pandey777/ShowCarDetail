@@ -146,13 +146,14 @@ function parseWorkbook(buffer, knownBrands) {
     } else warnings.push(identity.brand + " " + identity.model + ": Features sheet nahi mili; specifications import hongi, features nahi.");
 
     const featureTrimColumns = featureColumns.map((name, index) => ({ name, index })).filter(item => item.index >= 2 && item.name);
+    const hasExcludedHybridVariants = petrolCngOnlyFeatures && variants.some(variant => /strong\s*hybrid/i.test(variant.fuel_type));
+    if (hasExcludedHybridVariants) warnings.push(identity.brand + " " + identity.model + ": source feature sheet petrol/CNG trims ko cover karti hai; Strong Hybrid variants ke features is sheet se import nahi honge. Variants aur common specifications import hongi.");
     for (const variant of variants) {
       const hybridExcluded = petrolCngOnlyFeatures && /strong\s*hybrid/i.test(variant.fuel_type);
       const matchedTrim = hybridExcluded ? null : featureTrimColumns
         .filter(item => norm(variant.name).startsWith(norm(item.name)))
         .sort((a, b) => norm(b.name).length - norm(a.name).length)[0];
       const specs = [];
-      if (hybridExcluded) warnings.push(identity.brand + " " + identity.model + " / " + variant.name + ": source note ke mutabik feature sheet petrol/CNG trims ke liye hai; hybrid features import nahi kiye.");
       if (commonSpecs.length) specs.push({ section: "Engine & General Specs", items: commonSpecs.map(item => ({ label: item.label, value: item.value })) });
       if (matchedTrim) {
         let currentCategory = "Features";
@@ -167,7 +168,7 @@ function parseWorkbook(buffer, knownBrands) {
           grouped.get(currentCategory).push({ label: feature, value: featureValue(row[matchedTrim.index]) });
         }
         for (const [section, items] of grouped) specs.push({ section, items });
-      } else if (featureRows.length) {
+      } else if (!hybridExcluded && featureRows.length) {
         warnings.push(identity.brand + " " + identity.model + " / " + variant.name + ": Features sheet mein matching trim column nahi mila; features attach nahi kiye.");
       }
       variant.specifications = specs;
@@ -300,6 +301,12 @@ export default function VehicleExcelImportManager() {
             mergedVariants[index] = {
               ...old,
               ...incoming,
+              specifications: [
+                ...(incoming.specifications || []),
+                ...(old.specifications || []).filter(oldSection =>
+                  !(incoming.specifications || []).some(newSection => norm(newSection.section) === norm(oldSection.section))
+                )
+              ],
               price: incoming.price || old.price || 0,
               on_road_price: incoming.on_road_price || old.on_road_price || 0,
               colors: incoming.colors?.length ? incoming.colors : (old.colors || []),
