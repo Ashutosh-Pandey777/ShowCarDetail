@@ -10,6 +10,7 @@ const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: 
 
 
 function buildFronxCar(existing = null) {
+  const existingGallery = Array.isArray(existing?.gallery) ? existing.gallery : String(existing?.gallery || "").split(",").map(x => x.trim()).filter(Boolean);
   const variants = fronxSource.variants.map((sourceVariant, variantIndex) => ({
     name: sourceVariant.name.replace(/^Fronx\s+/i, ""),
     price: Number(String(sourceVariant.sourceListedPrice || "").replace(/[^0-9.]/g, "")) * 100000 || 0,
@@ -41,7 +42,7 @@ function buildFronxCar(existing = null) {
     engine: variants[0]?.engine || "",
     power: variants[0]?.power || "",
     image_url: fronxSource.sourceImageUrls?.[0] || existing?.image_url || "",
-    gallery: [...new Set([...(existing?.gallery || []), ...(fronxSource.sourceImageUrls || [])])],
+    gallery: [...new Set([...existingGallery, ...(fronxSource.sourceImageUrls || [])])],
     colors: [...fronxSource.colours],
     features: existing?.features || [],
     variants,
@@ -213,6 +214,7 @@ export default function CarSpecificationManager() {
     try {
       const existing = (cars || []).find(car => normalize(car.brand) === normalize("Maruti Suzuki") && normalize(car.name) === normalize("Fronx"));
       const data = buildFronxCar(existing);
+      delete data.id; delete data.created_date; delete data.updated_date;
       let saved;
       if (existing?.id) {
         await base44.entities.Car.update(existing.id, data);
