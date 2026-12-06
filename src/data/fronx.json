@@ -1,0 +1,1000 @@
+{
+  "brand": "Maruti Suzuki",
+  "model": "Fronx",
+  "sourceFile": "Pasted text.txt",
+  "sourceType": "HTML comparison page",
+  "sourceNote": "Contains four Fronx variants and a fifth competitor column. Competitor column excluded. Values are source snapshot and need verification before publication.",
+  "variants": [
+    {
+      "name": "Fronx Sigma Petrol 1.2L Manual",
+      "engine": "1.2L Petrol",
+      "transmission": "Manual",
+      "sourceListedPrice": "Rs. 7.93 Lakh",
+      "engineCapacity": "1197 cc",
+      "maxPower": "89 bhp",
+      "fuelType": "Petrol"
+    },
+    {
+      "name": "Fronx Delta Petrol 1.2L Manual",
+      "engine": "1.2L Petrol",
+      "transmission": "Manual",
+      "sourceListedPrice": "Rs. 8.87 Lakh",
+      "engineCapacity": "1197 cc",
+      "maxPower": "89 bhp",
+      "fuelType": "Petrol"
+    },
+    {
+      "name": "Fronx Delta Plus Petrol 1.2L Manual",
+      "engine": "1.2L Petrol",
+      "transmission": "Manual",
+      "sourceListedPrice": "Rs. 9.34 Lakh",
+      "engineCapacity": "1197 cc",
+      "maxPower": "89 bhp",
+      "fuelType": "Petrol"
+    },
+    {
+      "name": "Fronx Alpha Petrol 1.0L Turbo Manual",
+      "engine": "1.0L Turbo Petrol",
+      "transmission": "Manual",
+      "sourceListedPrice": "Rs. 12.42 Lakh",
+      "engineCapacity": "998 cc",
+      "maxPower": "99 bhp",
+      "fuelType": "Petrol"
+    }
+  ],
+  "financeSourceText": [
+    {
+      "variantIndex": 0,
+      "text": "₹ 13,288 EMI for 5 Years Get Loan Offers"
+    },
+    {
+      "variantIndex": 1,
+      "text": "₹ 14,913 EMI for 5 Years Get Loan Offers"
+    },
+    {
+      "variantIndex": 2,
+      "text": "₹ 15,670 EMI for 5 Years Get Loan Offers"
+    },
+    {
+      "variantIndex": 3,
+      "text": "₹ 20,382 EMI for 5 Years Get Loan Offers"
+    }
+  ],
+  "specificationSections": [
+    {
+      "name": "Specifications",
+      "sourceTableIndex": 2,
+      "items": [
+        {
+          "name": "Engine (Know More)",
+          "values": [
+            "1197 cc, 4 Cylinders Inline, 4 Valves/Cylinder, DOHC",
+            "1197 cc, 4 Cylinders Inline, 4 Valves/Cylinder, DOHC",
+            "1197 cc, 4 Cylinders Inline, 4 Valves/Cylinder, DOHC",
+            "998 cc, 3 Cylinders Inline, 4 Valves/Cylinder, DOHC"
+          ]
+        },
+        {
+          "name": "Engine Type (Know More)",
+          "values": [
+            "1.2L Dual Jet, Dual VVT",
+            "1.2L Dual Jet, Dual VVT",
+            "1.2L Dual Jet, Dual VVT",
+            "1.0L Turbo Boosterjet"
+          ]
+        },
+        {
+          "name": "Turbocharger/ Supercharger (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            "Turbocharged"
+          ]
+        },
+        {
+          "name": "Fuel Type (Know More)",
+          "values": [
+            "Petrol",
+            "Petrol",
+            "Petrol",
+            "Petrol"
+          ]
+        },
+        {
+          "name": "Ethanol Compatibility (Know More)",
+          "values": [
+            "E20",
+            "E20",
+            "E20",
+            "E20"
+          ]
+        },
+        {
+          "name": "Max Power (bhp@rpm) (Know More)",
+          "values": [
+            "89 bhp @ 6000 rpm",
+            "89 bhp @ 6000 rpm",
+            "89 bhp @ 6000 rpm",
+            "99 bhp @ 5500 rpm"
+          ]
+        },
+        {
+          "name": "Max Torque (Nm@rpm) (Know More)",
+          "values": [
+            "113 Nm @ 4400 rpm",
+            "113 Nm @ 4400 rpm",
+            "113 Nm @ 4400 rpm",
+            "147.6 Nm @ 2000-4500 rpm"
+          ]
+        },
+        {
+          "name": "Emission Standard (Know More)",
+          "values": [
+            "BS6 Phase 2",
+            "BS6 Phase 2",
+            "BS6 Phase 2",
+            "BS6 Phase 2"
+          ]
+        },
+        {
+          "name": "Acceleration (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Mileage (Know More)",
+          "values": [
+            "ARAI: 21.79 kmpl | User Reported: 20 kmpl",
+            "ARAI: 21.79 kmpl | User Reported: 20 kmpl",
+            "ARAI: 21.79 kmpl | User Reported: 19 kmpl",
+            "ARAI: 21.5 kmpl | CarWale Tested: 14.25 kmpl (City), 19.09 kmpl (Highway) | User Reported: 19 kmpl"
+          ]
+        },
+        {
+          "name": "Idle Start/Stop (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Expected Range (km) (Know More)",
+          "values": [
+            "806",
+            "806",
+            "806",
+            "796"
+          ]
+        },
+        {
+          "name": "DC Fast Charging (Know More)",
+          "values": [
+            "0 kW charger & 0 kW charger, 0 km range in 0 mins",
+            "0 kW charger & 0 kW charger, 0 km range in 0 mins",
+            "0 kW charger & 0 kW charger, 0 km range in 0 mins",
+            "0 kW charger & 0 kW charger, 0 km range in 0 mins"
+          ]
+        },
+        {
+          "name": "AC Fast Charging (Know More)",
+          "values": [
+            "0 kW charger, 0 kms range in 0 mins",
+            "0 kW charger, 0 kms range in 0 mins",
+            "0 kW charger, 0 kms range in 0 mins",
+            "0 kW charger, 0 kms range in 0 mins"
+          ]
+        },
+        {
+          "name": "Drivetrain (Know More)",
+          "values": [
+            "FWD",
+            "FWD",
+            "FWD",
+            "FWD"
+          ]
+        },
+        {
+          "name": "Transmission (Know More)",
+          "values": [
+            "Manual - 5 Gears",
+            "Manual - 5 Gears",
+            "Manual - 5 Gears",
+            "Manual - 5 Gears"
+          ]
+        },
+        {
+          "name": "Pure Electric Driving Mode (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specifications",
+      "sourceTableIndex": 3,
+      "items": [
+        {
+          "name": "Length *Width *Height (Know More)",
+          "values": [
+            "3995 mm * 1765 mm * 1550 mm",
+            "3995 mm * 1765 mm * 1550 mm",
+            "3995 mm * 1765 mm * 1550 mm",
+            "3995 mm * 1765 mm * 1550 mm"
+          ]
+        },
+        {
+          "name": "Ground Clearance (Know More)",
+          "values": [
+            "190 mm (unladen)",
+            "190 mm (unladen)",
+            "190 mm (unladen)",
+            "190 mm (unladen)"
+          ]
+        },
+        {
+          "name": "Wheelbase (mm) (Know More)",
+          "values": [
+            "2520",
+            "2520",
+            "2520",
+            "2520"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specifications",
+      "sourceTableIndex": 4,
+      "items": [
+        {
+          "name": "Seating Capacity (Know More)",
+          "values": [
+            "5 Seats and 2 Rows",
+            "5 Seats and 2 Rows",
+            "5 Seats and 2 Rows",
+            "5 Seats and 2 Rows"
+          ]
+        },
+        {
+          "name": "Doors (Doors) (Know More)",
+          "values": [
+            "5",
+            "5",
+            "5",
+            "5"
+          ]
+        },
+        {
+          "name": "Bootspace (Know More)",
+          "values": [
+            "308 L",
+            "308 L",
+            "308 L",
+            "308 L"
+          ]
+        },
+        {
+          "name": "Fuel Tank Capacity (litres) (Know More)",
+          "values": [
+            "37",
+            "37",
+            "37",
+            "37"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specifications",
+      "sourceTableIndex": 5,
+      "items": [
+        {
+          "name": "Front Suspension (Know More)",
+          "values": [
+            "MacPherson Strut",
+            "MacPherson Strut",
+            "MacPherson Strut",
+            "MacPherson Strut"
+          ]
+        },
+        {
+          "name": "Rear Suspension (Know More)",
+          "values": [
+            "Torsion Beam",
+            "Torsion Beam",
+            "Torsion Beam",
+            "Torsion Beam"
+          ]
+        },
+        {
+          "name": "Advanced Suspension Features",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Additional Steering Features (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Steering (Know More)",
+          "values": [
+            "Power assisted (Electric) steering",
+            "Power assisted (Electric) steering",
+            "Power assisted (Electric) steering",
+            "Power assisted (Electric) steering"
+          ]
+        },
+        {
+          "name": "Tyres (Know More)",
+          "values": [
+            "Road Radial - Tubeless Tyres",
+            "Road Radial - Tubeless Tyres",
+            "Road Radial - Tubeless Tyres",
+            "Road Radial - Tubeless Tyres"
+          ]
+        },
+        {
+          "name": "Spare Wheel & Tyre (Know More)",
+          "values": [
+            "Steel (195/60R16), Located in Boot",
+            "Steel (195/60R16), Located in Boot",
+            "Steel (195/60R16), Located in Boot",
+            "Steel (195/60R16), Located in Boot"
+          ]
+        },
+        {
+          "name": "Minimum Turning Radius (metres) (Know More)",
+          "values": [
+            "4.9",
+            "4.9",
+            "4.9",
+            "4.9"
+          ]
+        },
+        {
+          "name": "Front Tyres (Know More)",
+          "values": [
+            "195 / 60 R16",
+            "195 / 60 R16",
+            "195 / 60 R16",
+            "195 / 60 R16"
+          ]
+        },
+        {
+          "name": "Rear Tyres (Know More)",
+          "values": [
+            "195 / 60 R16",
+            "195 / 60 R16",
+            "195 / 60 R16",
+            "195 / 60 R16"
+          ]
+        },
+        {
+          "name": "Wheels (Know More)",
+          "values": [
+            "Steel Rims",
+            "Steel Rims",
+            "Alloy Wheels",
+            "Alloy Wheels"
+          ]
+        },
+        {
+          "name": "Puncture Repair Kit (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 6,
+      "items": [
+        {
+          "name": "Sunroof (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Spoiler (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Roof Rails (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Grille Design",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Body-coloured Bumpers (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rub-strips (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Body Kit (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Exhaust",
+          "values": [
+            "Chrome Finish",
+            "Chrome Finish",
+            "Chrome Finish",
+            "Chrome Finish"
+          ]
+        },
+        {
+          "name": "Antenna (Know More)",
+          "values": [
+            "Roof-Mounted Antenna",
+            "Roof-Mounted Antenna",
+            "Roof-Mounted Antenna",
+            "Roof-Mounted Antenna"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 7,
+      "items": [
+        {
+          "name": "Forward Collision Warning",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "ADAS (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "NCAP Rating (Know More)",
+          "values": [
+            "1 Star (ANCAP)",
+            "1 Star (ANCAP)",
+            "1 Star (ANCAP)",
+            "1 Star (ANCAP)"
+          ]
+        },
+        {
+          "name": "Airbags (Know More)",
+          "values": [
+            "6 Airbags (Driver, Front Passenger, 2 Curtain, Driver Side, Front Passenger Side)",
+            "6 Airbags (Driver, Front Passenger, 2 Curtain, Driver Side, Front Passenger Side)",
+            "6 Airbags (Driver, Front Passenger, 2 Curtain, Driver Side, Front Passenger Side)",
+            "6 Airbags (Driver, Front Passenger, 2 Curtain, Driver Side, Front Passenger Side)"
+          ]
+        },
+        {
+          "name": "Automatic Emergency Braking (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Driver Drowsiness Detection (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Lane Functions (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Lane Departure Warning (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Rear Collision Assist (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Blind Spot Detection (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Safe Exit Warning (SEW) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "High-beam Assist (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Tyre Pressure Monitoring System (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Emergency Brake Light Flashing (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Acoustic Vehicle Alerting System (AVAS) (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Overspeed Warning (Know More)",
+          "values": [
+            "1 beep over 80kmph, Continuous beeps over 120kmph",
+            "1 beep over 80kmph, Continuous beeps over 120kmph",
+            "1 beep over 80kmph, Continuous beeps over 120kmph",
+            "1 beep over 80kmph, Continuous beeps over 120kmph"
+          ]
+        },
+        {
+          "name": "Heated ORVM",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Second Row Middle Seat Safety (Know More)",
+          "values": [
+            "Rear Middle Head Rest & Rear Middle Three Point Seatbelt",
+            "Rear Middle Head Rest & Rear Middle Three Point Seatbelt",
+            "Rear Middle Head Rest & Rear Middle Three Point Seatbelt",
+            "Rear Middle Head Rest & Rear Middle Three Point Seatbelt"
+          ]
+        },
+        {
+          "name": "Third Row Middle Seat Safety (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Child Seat Anchor Points (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Skid Plate (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Height Adjustable Seat Belt (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Seat Belt Warning (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 8,
+      "items": [
+        {
+          "name": "Air Conditioner (Know More)",
+          "values": [
+            "Automatic Climate Control (Front AC: Single Zone with Fan speed control)",
+            "Automatic Climate Control (Front AC: Single Zone with Fan speed control)",
+            "Automatic Climate Control (Front AC: Single Zone with Fan speed control)",
+            "Automatic Climate Control (Front AC: Single Zone with Fan speed control, Second row AC: Blower with Vents Behind Front Armrest)"
+          ]
+        },
+        {
+          "name": "Air Purifier (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Heater (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Cruise Control (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Parking Assist (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            "360 Degree Camera"
+          ]
+        },
+        {
+          "name": "Parking Sensors (Know More)",
+          "values": [
+            "Rear",
+            "Rear",
+            "Rear",
+            "Rear"
+          ]
+        },
+        {
+          "name": "Steering Adjustment (Know More)",
+          "values": [
+            "Tilt",
+            "Tilt",
+            "Tilt",
+            "Tilt & Telescopic"
+          ]
+        },
+        {
+          "name": "Keyless Start/ Button Start (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Roof-Grab Handles (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Vanity Mirrors on Sun Visors (Know More)",
+          "values": [
+            "Co-Driver",
+            "Co-Driver",
+            "Co-Driver",
+            "Driver & Co-Driver (with light)"
+          ]
+        },
+        {
+          "name": "Headlight Washer (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Headlight and Ignition on Reminder (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Creep Function (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Ambient Sounds (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Charging Ports (Know More)",
+          "values": [
+            "12V Power Outlet",
+            "12V Power Outlet",
+            "12V Power Outlet",
+            "12V Power Outlet"
+          ]
+        },
+        {
+          "name": "Umbrella Storage in Door (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Heated/Cooled Cup Holders (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Electronic Parking Brake (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Cabin Boot Access (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Noise Levels (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Dashcam (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Features",
+      "sourceTableIndex": 9,
+      "items": [
+        {
+          "name": "Headlights (Know More)",
+          "values": [
+            "Halogen Projector",
+            "Halogen Projector",
+            "LED",
+            "LED"
+          ]
+        },
+        {
+          "name": "Cornering Headlights (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Headlight Height Adjuster (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Automatic Headlamps (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Taillights (Know More)",
+          "values": [
+            "LED",
+            "LED",
+            "LED",
+            "LED"
+          ]
+        },
+        {
+          "name": "Daytime Running Lights (DRL) (Know More)",
+          "values": [
+            null,
+            null,
+            "LED",
+            "LED"
+          ]
+        },
+        {
+          "name": "Connected LED (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Fog Lights (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Follow Me Home Headlamps (Know More)",
+          "values": [
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "name": "Interior Lamps (Know More)",
+          "values": [
+            "Centre Reading Lamp,",
+            "Centre Reading Lamp,",
+            "Centre Reading Lamp,",
+            "Centre Glovebox Lamp, Reading Lamp,"
+          ]
+        },
