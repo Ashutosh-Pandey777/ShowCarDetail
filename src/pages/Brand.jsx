@@ -29,7 +29,7 @@ function ModelListingCard({group,brandName}){
  const priceText=min?('Rs. '+(min/100000).toFixed(2)+' Lakh'+(max>min?' - '+(max/100000).toFixed(2)+' Lakh':'')+' onwards'):'Price on request';
  const specs=[lead.safety_rating?lead.safety_rating+' Star Safety':null,lead.mileage?lead.mileage+' kmpl':null,lead.power?lead.power+' bhp':null].filter(Boolean).join('  |  ');
  const modelTitle=String(group.name).toLowerCase().startsWith(brandName.toLowerCase())?group.name:brandName+' '+group.name;
- return <Link to={lead.id === 'fronx-preview' ? '/maruti-suzuki/fronx' : '/car/'+lead.id} className="grid min-h-[190px] grid-cols-1 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-md sm:grid-cols-[240px_minmax(0,1fr)] sm:px-6">
+ return <Link to={String(group.name).toLowerCase().includes('fronx') || lead.id === 'fronx-preview' ? '/maruti-suzuki/fronx' : '/car/'+lead.id} className="grid min-h-[190px] grid-cols-1 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-md sm:grid-cols-[240px_minmax(0,1fr)] sm:px-6">
   <div className="flex h-36 items-center justify-center overflow-hidden"><CarPhoto car={lead} alt={modelTitle} className="h-full w-full object-contain"/></div>
   <div className="min-w-0"><h3 className="text-xl font-medium text-slate-800">{modelTitle} <span className="text-slate-500">›</span></h3>
    {specs&&<p className="mt-2 text-sm text-slate-500">{specs}</p>}
