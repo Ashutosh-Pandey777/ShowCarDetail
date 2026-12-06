@@ -19,6 +19,15 @@ const BREZZA_COLOUR_IMAGES = {
   "Lustrous Beige with Bluish Black Roof": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081024_3ce206da.jpg?fm=auto&q=75&w=728",
   "Pearl Arctic White with Bluish Black Roof": "https://asset.autocarindia.com/static/image-galleries/images/20260725_081029_36f0fcf1.jpg?fm=auto&q=75&w=728"
 };
+const FRONX_COLOUR_IMAGES = {
+  "Nexa Blue (Celestial)": "https://stimg.cardekho.com/images/car-images/930x620/Maruti/FRONX/11733/Maruti-FRONX-Delta-Plus-Opt/1721224574371/221_nexa-blue_1a4488.jpg?tr=w-898",
+  "Arctic White": "https://cdn.cars24.com/prod/new-car-cms/Maruti-Suzuki/fronx/2024/04/01/67a6c862-86fa-4c0e-ba75-90ce4536fbdf-Maruti-Suzuki_fronx_Arctic-White_1_.png",
+  "Splendid Silver": "https://www.v3cars.com/media/model-imgs/801496Splendid%20Silver.webp",
+  "Grandeur Grey": "https://cdn.cars24.com/prod/new-car-cms/Maruti-Suzuki/fronx/2024/04/01/dc868cc0-497f-4fae-83c6-6db065bd37a1-Maruti-Suzuki_fronx_Grandeur-Grey_1_.png",
+  "Earthen Brown": "https://ackodrive-prod.ackoassets.com/image/maruti-suzuki/fronx/earthen-brown/images_cdn/large/Transparent.webp",
+  "Opulent Red": "https://img.gaadicdn.com/images/car-images/930x620/Maruti/FRONX/9243/1674108445763/226_opulent-red_ee4641.jpg",
+  "Bluish Black": "https://www.carandbike.com/_next/image?q=75&url=https%3A%2F%2Fimages.carandbike.com%2Fcar-images%2Fcolors%2Fmaruti-suzuki%2Ffronx%2Fmaruti-suzuki-fronx-bluish-black.png%3Fv%3D1682397986&w=750"
+};
 const colourImageFor = (name) => BREZZA_COLOUR_IMAGES[name] || BREZZA_COLOUR_IMAGES[String(name || "").trim()] || "";
 
 export default function CarDetails() {
@@ -39,7 +48,8 @@ export default function CarDetails() {
   const modelColors=Array.isArray(car.colors)?car.colors:[];
   const colors=modelColors.length?modelColors:variantColors.filter((item,index,list)=>colourLabel(item)&&list.findIndex(x=>colourLabel(x).toLowerCase()===colourLabel(item).toLowerCase())===index);
   const isBrezza=/brezza/i.test(car.name||"");
-  const colorImages={...(isBrezza?BREZZA_COLOUR_IMAGES:{}),...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
+  const isFronx=/fronx/i.test(car.name||"");
+  const colorImages={...(isBrezza?BREZZA_COLOUR_IMAGES:{}),...(isFronx?FRONX_COLOUR_IMAGES:{}),...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
   const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
