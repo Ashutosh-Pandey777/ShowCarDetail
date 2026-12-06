@@ -16,10 +16,10 @@ function buildFronxCar(existing = null) {
     price: Number(String(sourceVariant.sourceListedPrice || "").replace(/[^0-9.]/g, "")) * 100000 || 0,
     fuel_type: sourceVariant.fuelType || "Petrol",
     transmission: sourceVariant.transmission || "",
-    mileage: "",
+    mileage: sourceVariant.mileage || "",
     engine: sourceVariant.engine || sourceVariant.engineCapacity || "",
     power: sourceVariant.maxPower || "",
-    torque: "",
+    torque: sourceVariant.maxTorque || "",
     colors: [...fronxSource.colours],
     specifications: fronxSource.specificationSections.map(section => ({
       section: section.name,
