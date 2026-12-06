@@ -19,6 +19,7 @@ import VariantCompare from '@/pages/VariantCompare';
 import VariantDetails from '@/pages/VariantDetails';
 import Compare from '@/pages/Compare';
 import Brand from '@/pages/Brand';
+import FronxPreview from '@/pages/FronxPreview';
 import FindNewVehicles from '@/pages/FindNewVehicles';
 import Finance from '@/pages/Finance';
 import Admin from '@/pages/Admin';
@@ -59,6 +60,7 @@ const AuthenticatedApp = () => (
       <Route path="/car/:id/variant/:index" element={<VariantDetails />} />
       <Route path="/compare" element={<Compare />} />
       <Route path="/brand/:slug" element={<Brand />} />
+      <Route path="/maruti-suzuki/fronx" element={<FronxPreview />} />
       <Route path="/vehicle-category/find-new-cars" element={<FindNewVehicles vehicle="Car" />} />
       <Route path="/vehicle-category/find-new-bikes" element={<FindNewVehicles vehicle="Bike" />} />
       <Route path="/vehicle-category/find-used-cars" element={<FindNewVehicles vehicle="Car" mode="Used" />} />
