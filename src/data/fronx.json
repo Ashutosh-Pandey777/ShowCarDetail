@@ -3,7 +3,7 @@
   "model": "Fronx",
   "sourceFile": "Pasted text(1).txt",
   "sourceType": "HTML comparison page",
-  "sourceNote": "Zeta specification and feature values transcribed from the supplied CarWale Zeta HTML page (selected variant: Zeta Petrol 1.0L Turbo Manual). Shared Zeta equipment/specifications are copied to the AT column where the page provides no separate AT specification; transmission and ARAI mileage are variant-specific. Blank source details remain unfilled.",
+  "sourceNote": "Zeta specification and feature values transcribed from the supplied CarWale Zeta HTML page (selected variant: Zeta Petrol 1.0L Turbo Manual). Shared Zeta equipment/specifications are copied to the AT column where the page provides no separate AT specification; transmission and ARAI mileage are variant-specific. Blank source details remain unfilled. Zeta HTML yes/no availability icons and specification values were mapped to the matching fields; source-only fields were added under relevant headings. Empty values are retained only where the supplied HTML does not provide data.",
   "variants": [
     {
       "name": "Fronx Sigma Petrol 1.2L Manual",
@@ -86,8 +86,10 @@
   ],
   "specificationSections": [
     {
-      "name": "Specifications",
-      "sourceTableIndex": 2,
+      "name": "Engine & Transmission",
+      "sourceTableIndexes": [
+        2
+      ],
       "items": [
         {
           "name": "Engine (Know More)",
@@ -196,7 +198,7 @@
             "ARAI: 21.79 kmpl | User Reported: 19 kmpl",
             "ARAI: 21.5 kmpl | CarWale Tested: 14.25 kmpl (City), 19.09 kmpl (Highway) | User Reported: 19 kmpl",
             "ARAI: 21.5 kmpl | CarWale Tested: 14.25 kmpl (City), 19.09 kmpl (Highway) | User Reported: 18 kmpl",
-            "ARAI: 20.01 kmpl"
+            "ARAI: 21.5 kmpl | CarWale Tested: 14.25 kmpl (City), 19.09 kmpl (Highway) | User Reported: 18 kmpl"
           ]
         },
         {
@@ -262,7 +264,7 @@
             "Manual - 5 Gears",
             "Manual - 5 Gears",
             "Manual - 5 Gears",
-            "Automatic - 6 Gears"
+            "Manual - 5 Gears"
           ]
         },
         {
@@ -279,8 +281,10 @@
       ]
     },
     {
-      "name": "Specifications",
-      "sourceTableIndex": 3,
+      "name": "Dimensions",
+      "sourceTableIndexes": [
+        3
+      ],
       "items": [
         {
           "name": "Length *Width *Height (Know More)",
@@ -318,8 +322,10 @@
       ]
     },
     {
-      "name": "Specifications",
-      "sourceTableIndex": 4,
+      "name": "Capacity",
+      "sourceTableIndexes": [
+        4
+      ],
       "items": [
         {
           "name": "Seating Capacity (Know More)",
@@ -350,8 +356,8 @@
             "308 L",
             "308 L",
             "308 L",
-            "308 L",
-            "308 L"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -368,8 +374,10 @@
       ]
     },
     {
-      "name": "Specifications",
-      "sourceTableIndex": 5,
+      "name": "Suspension, Steering & Tyres",
+      "sourceTableIndexes": [
+        5
+      ],
       "items": [
         {
           "name": "Front Suspension (Know More)",
@@ -411,8 +419,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -422,8 +430,8 @@
             "Power assisted (Electric) steering",
             "Power assisted (Electric) steering",
             "Power assisted (Electric) steering",
-            "Power assisted (Electric) steering",
-            "Power assisted (Electric) steering"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -499,15 +507,17 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         }
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 6,
+      "name": "Exterior",
+      "sourceTableIndexes": [
+        6
+      ],
       "items": [
         {
           "name": "Sunroof (Know More)",
@@ -516,8 +526,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -538,8 +548,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -560,8 +570,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -611,8 +621,12 @@
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 7,
+      "name": "Safety",
+      "sourceTableIndexes": [
+        7,
+        8,
+        9
+      ],
       "items": [
         {
           "name": "Forward Collision Warning",
@@ -621,8 +635,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -643,8 +657,8 @@
             "1 Star (ANCAP)",
             "1 Star (ANCAP)",
             "1 Star (ANCAP)",
-            "1 Star (ANCAP)",
-            "1 Star (ANCAP)"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -665,8 +679,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -687,8 +701,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -720,8 +734,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -742,8 +756,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -753,8 +767,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -830,8 +844,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -863,16 +877,10 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
-        }
-      ]
-    },
-    {
-      "name": "Features",
-      "sourceTableIndex": 8,
-      "items": [
+        },
         {
           "name": "Air Conditioner (Know More)",
           "values": [
@@ -891,8 +899,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -902,8 +910,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -913,8 +921,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -924,8 +932,8 @@
             null,
             null,
             "360 Degree Camera",
-            "Parking Assist with Reverse Camera",
-            "Parking Assist with Reverse Camera"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -935,8 +943,8 @@
             "Rear",
             "Rear",
             "Rear",
-            "Parking Sensors in Rear",
-            "Parking Sensors in Rear"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -946,8 +954,8 @@
             "Tilt",
             "Tilt",
             "Tilt & Telescopic",
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -957,8 +965,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1001,8 +1009,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1056,8 +1064,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1067,8 +1075,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -1078,8 +1086,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1100,16 +1108,10 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
-        }
-      ]
-    },
-    {
-      "name": "Features",
-      "sourceTableIndex": 9,
-      "items": [
+        },
         {
           "name": "Headlights (Know More)",
           "values": [
@@ -1117,8 +1119,8 @@
             "Halogen Projector",
             "LED",
             "LED",
-            "LED Headlights",
-            "LED Headlights"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1128,8 +1130,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1139,8 +1141,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1150,8 +1152,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1161,8 +1163,8 @@
             "LED",
             "LED",
             "LED",
-            "LED Taillights",
-            "LED Taillights"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1172,8 +1174,8 @@
             null,
             "LED",
             "LED",
-            "LED Daytime Running Lights",
-            "LED Daytime Running Lights"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1194,8 +1196,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1205,8 +1207,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1216,8 +1218,8 @@
             "Centre Reading Lamp,",
             "Centre Reading Lamp,",
             "Centre Glovebox Lamp, Reading Lamp,",
-            "Cabin Lamp (Centre), Reading Lamp & Glovebox Lamp",
-            "Cabin Lamp (Centre), Reading Lamp & Glovebox Lamp"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1227,8 +1229,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1238,15 +1240,41 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
+          ]
+        },
+        {
+          "name": "Rear Middle Head Rest & Rear Middle Three Point Seatbelt",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Disc Brake (Front), Drum Brake (Rear)",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
           ]
         }
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 10,
+      "name": "Comfort & Convenience",
+      "sourceTableIndexes": [
+        10,
+        11,
+        12
+      ],
       "items": [
         {
           "name": "Brakes (Know More)",
@@ -1266,8 +1294,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1277,8 +1305,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1288,8 +1316,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1299,8 +1327,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1310,8 +1338,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1321,8 +1349,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1332,8 +1360,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1354,8 +1382,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1365,16 +1393,10 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
-        }
-      ]
-    },
-    {
-      "name": "Features",
-      "sourceTableIndex": 11,
-      "items": [
+        },
         {
           "name": "Engine Immobiliser (Know More)",
           "values": [
@@ -1382,8 +1404,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1393,8 +1415,8 @@
             "Keyless",
             "Keyless",
             "Keyless",
-            "Keyless Central Locking",
-            "Keyless Central Locking"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1404,8 +1426,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1415,16 +1437,10 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
-        }
-      ]
-    },
-    {
-      "name": "Features",
-      "sourceTableIndex": 12,
-      "items": [
+        },
         {
           "name": "Anti-glare ORVMs",
           "values": [
@@ -1432,8 +1448,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -1443,8 +1459,8 @@
             "Body Coloured Door Handles",
             "Body Coloured Door Handles",
             "Body Coloured Door Handles",
-            "Body Coloured Door Handles",
-            "Body Coloured Door Handles"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1509,8 +1525,8 @@
             "Body-Coloured finish, Turn Indicators on ORVMs",
             "Body-Coloured finish, Turn Indicators on ORVMs",
             "Body-Coloured finish, Turn Indicators on ORVMs",
-            "ORVMs with Body-Coloured Finish",
-            "ORVMs with Body-Coloured Finish"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1542,8 +1558,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1553,8 +1569,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1575,15 +1591,105 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Chrome Interior Door Handles Finish",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Cabin-Release Boot Opener",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Driver & Co-Driver Sun Visor with Vanity Mirror",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "ORVMs with Body-Coloured Finish",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Cabin-Release Boot Opener",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Front & Rear Door Pockets",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Fabric Seat Upholstery",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Bench Seat Type for Rear Passenger",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
           ]
         }
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 13,
+      "name": "Infotainment & Connectivity",
+      "sourceTableIndexes": [
+        13
+      ],
       "items": [
         {
           "name": "Infotainment Screen (Know More)",
@@ -1592,8 +1698,8 @@
             "7\" Touch-screen Display",
             "7\" Touch-screen Display",
             "9\" Touch-screen Display",
-            "7-inch Touch-screen Display",
-            "7-inch Touch-screen Display"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1603,8 +1709,8 @@
             "4 Speakers",
             "4 Speakers",
             "6 Speakers",
-            "6 Speakers",
-            "6 Speakers"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1625,8 +1731,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1636,8 +1742,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1658,8 +1764,8 @@
             "Android Auto (Wireless) & Apple CarPlay (Wireless)",
             "Android Auto (Wireless) & Apple CarPlay (Wireless)",
             "Android Auto (Wireless) & Apple CarPlay (Wireless)",
-            "Android Auto (Wireless) & Apple CarPlay (Wireless)",
-            "Android Auto (Wireless) & Apple CarPlay (Wireless)"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1680,8 +1786,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1691,8 +1797,8 @@
             null,
             null,
             "Alexa",
-            "Alexa",
-            "Alexa"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1702,8 +1808,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1724,8 +1830,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1735,8 +1841,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1749,12 +1855,47 @@
             "",
             ""
           ]
+        },
+        {
+          "name": "Bluetooth Compatibility (Phone Calls & Audio Streaming), AUX Compatibility",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Bluetooth Compatibility for Phone Calls & Audio Streaming",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Antenna-Roof-Mounted Antenna",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
         }
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 14,
+      "name": "Seats & Upholstery",
+      "sourceTableIndexes": [
+        14
+      ],
       "items": [
         {
           "name": "Seat Upholstery (Know More)",
@@ -1807,8 +1948,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1818,8 +1959,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1840,8 +1981,8 @@
             "Front & Rear",
             "Front & Rear",
             "Front & Rear",
-            "Front & Rear",
-            "Front & Rear"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1851,8 +1992,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1862,8 +2003,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1873,8 +2014,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1884,8 +2025,8 @@
             "60:40",
             "60:40",
             "60:40",
-            "60:40",
-            "60:40"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1895,8 +2036,8 @@
             "Flat",
             "Flat",
             "Flat",
-            "Flat",
-            "Flat"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1906,8 +2047,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1939,8 +2080,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -1957,8 +2098,10 @@
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 15,
+      "name": "Connected Car Features",
+      "sourceTableIndexes": [
+        15
+      ],
       "items": [
         {
           "name": "Emergency Call Button (Know More)",
@@ -1967,8 +2110,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1978,8 +2121,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -1989,8 +2132,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -2000,8 +2143,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -2011,8 +2154,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -2022,8 +2165,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2033,8 +2176,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2044,8 +2187,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2055,8 +2198,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -2066,8 +2209,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "No",
+            "No"
           ]
         },
         {
@@ -2077,8 +2220,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -2088,8 +2231,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -2099,8 +2242,8 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2110,8 +2253,8 @@
             null,
             null,
             null,
-            "Suzuki Connect",
-            "Suzuki Connect"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2121,15 +2264,17 @@
             null,
             null,
             null,
-            "Available",
-            "Available"
+            "Yes",
+            "Yes"
           ]
         }
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 16,
+      "name": "Instrument Cluster",
+      "sourceTableIndexes": [
+        16
+      ],
       "items": [
         {
           "name": "Fuel Consumption (Know More)",
@@ -2160,8 +2305,8 @@
             "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
             "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
             "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
-            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
-            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2171,8 +2316,8 @@
             "2 Trips Electronic",
             "2 Trips Electronic",
             "2 Trips Electronic",
-            "2 Trips Electronic",
-            "2 Trips Electronic"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2182,8 +2327,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2204,8 +2349,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -2226,8 +2371,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2248,15 +2393,39 @@
             "Digital",
             "Digital",
             "Digital",
-            "Digital",
-            "Digital"
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Analogue Tachometer",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Shift Indicator",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "No",
+            "No"
           ]
         }
       ]
     },
     {
-      "name": "Features",
-      "sourceTableIndex": 17,
+      "name": "Storage & Utility",
+      "sourceTableIndexes": [
+        17
+      ],
       "items": [
         {
           "name": "Bottle Holder in Doors (Know More)",
@@ -2276,8 +2445,8 @@
             "Cupholders in Front Only",
             "Cupholders in Front Only",
             "Cupholders in Front Only",
-            "Cupholders in Front Only",
-            "Cupholders in Front Only"
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2298,8 +2467,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -2309,8 +2478,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         },
         {
@@ -2320,8 +2489,8 @@
             null,
             null,
             null,
-            "",
-            ""
+            "Yes",
+            "Yes"
           ]
         },
         {
@@ -2331,120 +2500,17 @@
             null,
             null,
             null,
-            "",
-            ""
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Features",
-      "sourceTableIndex": 18,
-      "items": [
-        {
-          "name": "Driveline Disconnect (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Hub Lock (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Washable Floor with Drain Plugs (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Welded Tow Hooks (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Tow Hitch Protection (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Roll Cage (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Gyro Meter (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Brake Locking Differential (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
-          ]
-        },
-        {
-          "name": "Crawl Control (Know More)",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "",
-            ""
+            "No",
+            "No"
           ]
         }
       ]
     },
     {
       "name": "Warranty",
-      "sourceTableIndex": 19,
+      "sourceTableIndexes": [
+        19
+      ],
       "items": [
         {
           "name": "Vehicle Warranty (Know More)",
@@ -2455,6 +2521,34 @@
             "3 Year / 100,000 Km",
             "3 Year / 100,000 Km",
             "3 Year / 100,000 Km"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Exterior & Safety Alerts",
+      "sourceTableIndexes": [],
+      "items": [
+        {
+          "name": "Chrome Finish Exhaust",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
+          ]
+        },
+        {
+          "name": "Overspeed Warning with 1 beep over 80kmph, Continuous beeps over 120kmph",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            "Yes",
+            "Yes"
           ]
         }
       ]
