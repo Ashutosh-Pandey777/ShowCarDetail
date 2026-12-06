@@ -141,13 +141,13 @@ function parseWorkbook(buffer, knownBrands) {
         featureColumns = featureMatrix[featureHeaderIndex].map(text);
         featureRows = featureMatrix.slice(featureHeaderIndex + 1);
         featureSourceNotes = featureMatrix.slice(0, featureHeaderIndex).flat().map(text).filter(Boolean);
-        petrolCngOnlyFeatures = featureSourceNotes.some(note => /petrol\\s*\\/\\s*cng trims only/i.test(note));
+        petrolCngOnlyFeatures = featureSourceNotes.some(note => /petrol\s*\/\s*cng trims only/i.test(note));
       } else warnings.push(identity.brand + " " + identity.model + ": Features sheet ka Category/Feature header nahi mila.");
     } else warnings.push(identity.brand + " " + identity.model + ": Features sheet nahi mili; specifications import hongi, features nahi.");
 
     const featureTrimColumns = featureColumns.map((name, index) => ({ name, index })).filter(item => item.index >= 2 && item.name);
     for (const variant of variants) {
-      const hybridExcluded = petrolCngOnlyFeatures && /strong\\s*hybrid/i.test(variant.fuel_type);
+      const hybridExcluded = petrolCngOnlyFeatures && /strong\s*hybrid/i.test(variant.fuel_type);
       const matchedTrim = hybridExcluded ? null : featureTrimColumns
         .filter(item => norm(variant.name).startsWith(norm(item.name)))
         .sort((a, b) => norm(b.name).length - norm(a.name).length)[0];
