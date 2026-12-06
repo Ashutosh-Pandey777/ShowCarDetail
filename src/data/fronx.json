@@ -3,7 +3,7 @@
   "model": "Fronx",
   "sourceFile": "Pasted text(1).txt",
   "sourceType": "HTML comparison page",
-  "sourceNote": "Zeta specification and feature values transcribed from the supplied CarWale Zeta HTML page (selected variant: Zeta Petrol 1.0L Turbo Manual). Shared Zeta equipment/specifications are copied to the AT column where the page provides no separate AT specification; transmission and ARAI mileage are variant-specific. Blank source details remain unfilled. Zeta HTML yes/no availability icons and specification values were mapped to the matching fields; source-only fields were added under relevant headings. Empty values are retained only where the supplied HTML does not provide data.",
+  "sourceNote": "Zeta specification and feature values transcribed from the supplied CarWale Zeta HTML page (selected variant: Zeta Petrol 1.0L Turbo Manual). Shared Zeta equipment/specifications are copied to the AT column where the page provides no separate AT specification; transmission and ARAI mileage are variant-specific. Blank source details remain unfilled. Zeta HTML yes/no availability icons and specification values were mapped to the matching fields; source-only fields were added under relevant headings. Empty values are retained only where the supplied HTML does not provide data. Where the HTML shows a named specification value beside a check icon (for example, 308 L bootspace, 6 airbags, 60:40 rear seat, or digital clock), the named value is retained instead of replacing it with a generic Yes.",
   "variants": [
     {
       "name": "Fronx Sigma Petrol 1.2L Manual",
@@ -356,8 +356,8 @@
             "308 L",
             "308 L",
             "308 L",
-            "Yes",
-            "Yes"
+            "308 L",
+            "308 L"
           ]
         },
         {
@@ -430,8 +430,8 @@
             "Power assisted (Electric) steering",
             "Power assisted (Electric) steering",
             "Power assisted (Electric) steering",
-            "Yes",
-            "Yes"
+            "Power assisted (Electric) steering",
+            "Power assisted (Electric) steering"
           ]
         },
         {
@@ -603,8 +603,8 @@
             "Chrome Finish",
             "Chrome Finish",
             "Chrome Finish",
-            "",
-            ""
+            "Chrome Finish",
+            "Chrome Finish"
           ]
         },
         {
@@ -614,8 +614,8 @@
             "Roof-Mounted Antenna",
             "Roof-Mounted Antenna",
             "Roof-Mounted Antenna",
-            "",
-            ""
+            "Roof-Mounted Antenna",
+            "Roof-Mounted Antenna"
           ]
         }
       ]
@@ -657,8 +657,8 @@
             "1 Star (ANCAP)",
             "1 Star (ANCAP)",
             "1 Star (ANCAP)",
-            "Yes",
-            "Yes"
+            "1 Star (ANCAP)",
+            "1 Star (ANCAP)"
           ]
         },
         {
@@ -1660,28 +1660,6 @@
             "Yes",
             "Yes"
           ]
-        },
-        {
-          "name": "Fabric Seat Upholstery",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "Yes",
-            "Yes"
-          ]
-        },
-        {
-          "name": "Bench Seat Type for Rear Passenger",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "Yes",
-            "Yes"
-          ]
         }
       ]
     },
@@ -1698,8 +1676,8 @@
             "7\" Touch-screen Display",
             "7\" Touch-screen Display",
             "9\" Touch-screen Display",
-            "Yes",
-            "Yes"
+            "7-inch Touch-screen Display",
+            "7-inch Touch-screen Display"
           ]
         },
         {
@@ -1709,8 +1687,8 @@
             "4 Speakers",
             "4 Speakers",
             "6 Speakers",
-            "Yes",
-            "Yes"
+            "6 Speakers",
+            "6 Speakers"
           ]
         },
         {
@@ -1877,17 +1855,6 @@
             "Yes",
             "Yes"
           ]
-        },
-        {
-          "name": "Antenna-Roof-Mounted Antenna",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "Yes",
-            "Yes"
-          ]
         }
       ]
     },
@@ -1981,8 +1948,8 @@
             "Front & Rear",
             "Front & Rear",
             "Front & Rear",
-            "Yes",
-            "Yes"
+            "Front & Rear",
+            "Front & Rear"
           ]
         },
         {
@@ -2025,8 +1992,8 @@
             "60:40",
             "60:40",
             "60:40",
-            "Yes",
-            "Yes"
+            "60:40",
+            "60:40"
           ]
         },
         {
@@ -2036,8 +2003,8 @@
             "Flat",
             "Flat",
             "Flat",
-            "Yes",
-            "Yes"
+            "Flat",
+            "Flat"
           ]
         },
         {
@@ -2305,8 +2272,8 @@
             "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
             "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
             "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
-            "Yes",
-            "Yes"
+            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness",
+            "Analogue - Digital Instrument Cluster with Adjustable Cluster Brightness"
           ]
         },
         {
@@ -2316,8 +2283,8 @@
             "2 Trips Electronic",
             "2 Trips Electronic",
             "2 Trips Electronic",
-            "Yes",
-            "Yes"
+            "2 Trips Electronic",
+            "2 Trips Electronic"
           ]
         },
         {
@@ -2393,19 +2360,8 @@
             "Digital",
             "Digital",
             "Digital",
-            "Yes",
-            "Yes"
-          ]
-        },
-        {
-          "name": "Analogue Tachometer",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "Yes",
-            "Yes"
+            "Digital",
+            "Digital"
           ]
         },
         {
@@ -2529,17 +2485,6 @@
       "name": "Exterior & Safety Alerts",
       "sourceTableIndexes": [],
       "items": [
-        {
-          "name": "Chrome Finish Exhaust",
-          "values": [
-            null,
-            null,
-            null,
-            null,
-            "Yes",
-            "Yes"
-          ]
-        },
         {
           "name": "Overspeed Warning with 1 beep over 80kmph, Continuous beeps over 120kmph",
           "values": [
