@@ -28,6 +28,12 @@ const EMPTY = {
 
   const save = async (e) => {
     e.preventDefault();
+    const minPrice = Number(editing.price) || 0;
+    const maxPrice = Number(editing.max_price) || minPrice;
+    if (maxPrice < minPrice) {
+      setFormError("Maximum price minimum price se kam nahi ho sakta.");
+      return;
+    }
     setSaving(true);
     setFormError("");
     try {
@@ -46,7 +52,9 @@ const EMPTY = {
       if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
       const { model_name, ...vehicleFields } = editing;
       const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
-        price: Number(editing.price) || 0,
+        price: minPrice,
+        max_price: maxPrice,
+        condition: editing.condition || "",
         on_road_price: Number(editing.on_road_price) || undefined,
         seating: editing.seating ? Number(editing.seating) : undefined,
         safety_rating: editing.safety_rating ? Number(editing.safety_rating) : undefined,
