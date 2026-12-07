@@ -4,14 +4,14 @@ import { Plus, Pencil, Trash2, Loader2 } from "lucide-react";
 import AdminModal, { Field, TextInput, TextArea, Select, toList } from "@/components/admin/AdminModal";
 
 const EMPTY = {
-  name: "", brand: "", brand_slug: "", generation: "", condition: "New", body_type: "SUV", fuel_type: "Petrol",
-  transmission: "Manual", price: "", on_road_price: "", mileage: "", engine: "",
+  name: "", brand: "", brand_slug: "", generation: "", condition: "", body_type: "SUV", fuel_type: "Petrol",
+  transmission: "Manual", price: "", max_price: "", on_road_price: "", mileage: "", engine: "",
   power: "", torque: "", seating: "", boot_space: "", safety_rating: "",
   launch_year: "", range_km: "", image_url: "", gallery: "", city: "", description: "",
   colors: "", features: "", tags: "", is_popular: false,
 };
 
-export default function CarManager() {
+\nfunction formatPrice(amount) {\n  const value = Number(amount) || 0;\n  if (value >= 100000) {\n    const lakhs = value / 100000;\n    return `₹${Number.isInteger(lakhs) ? lakhs : lakhs.toFixed(2).replace(/0+$/, "").replace(/\\.$/, "")} Lakh`;\n  }\n  return `₹${value.toLocaleString("en-IN")}`;\n}\n\nfunction formatPriceRange(minimum, maximum) {\n  const min = Number(minimum) || 0;\n  const max = Number(maximum) || min;\n  if (!min && !max) return "—";\n  return min === max ? formatPrice(min) : `${formatPrice(min)} – ${formatPrice(max)}`;\n}\n\nexport default function CarManager() {
   const [items, setItems] = useState(null);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -92,7 +92,7 @@ export default function CarManager() {
               <th className="text-left px-4 py-3 font-medium">Vehicle</th>
               <th className="text-left px-4 py-3 font-medium">Type</th>
               <th className="text-left px-4 py-3 font-medium">Fuel</th>
-              <th className="text-right px-4 py-3 font-medium">Price (₹)</th>
+              <th className="text-right px-4 py-3 font-medium">Price Range</th>
               <th className="text-right px-4 py-3 font-medium">Actions</th>
             </tr>
           </thead>
@@ -106,7 +106,7 @@ export default function CarManager() {
                 </td>
                 <td className="px-4 py-3">{c.body_type}</td>
                 <td className="px-4 py-3">{c.fuel_type}</td>
-                <td className="px-4 py-3 text-right font-mono-data">{(c.price || 0).toLocaleString("en-IN")}</td>
+                <td className="px-4 py-3 text-right font-mono-data">{formatPriceRange(c.price, c.max_price)}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
                     <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...c, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
@@ -128,14 +128,14 @@ export default function CarManager() {
             <div className="grid sm:grid-cols-2 gap-4">
               <Field label="Vehicle / Variant Name"><TextInput required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
               <Field label="Brand"><TextInput required value={editing.brand} onChange={(e) => setEditing({ ...editing, brand: e.target.value })} /></Field>
-              <Field label="Car condition"><Select value={editing.condition || "New"} onChange={(e) => setEditing({ ...editing, condition: e.target.value })}>{["New","Used","Upcoming","Discontinued"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
+              <Field label="Car condition"><Select value={editing.condition || ""} onChange={(e) => setEditing({ ...editing, condition: e.target.value })}><option value="">Select Condition</option>{["New","Used","Upcoming"].map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>
               <Field label="Brand slug"><TextInput value={editing.brand_slug} onChange={(e) => setEditing({ ...editing, brand_slug: e.target.value })} /></Field>
               <Field label="Generation (e.g. 2022–Present)"><TextInput value={editing.generation || ""} onChange={(e) => setEditing({ ...editing, generation: e.target.value })} /></Field>
               <Field label="City"><TextInput value={editing.city} onChange={(e) => setEditing({ ...editing, city: e.target.value })} /></Field>
               <Field label="Body type"><Select value={editing.body_type} onChange={(e) => setEditing({ ...editing, body_type: e.target.value })}>{["SUV","Compact SUV","Hatchback","Sedan","Compact Sedan","Coupe","Convertible","MUV","Luxury","Pickup","Minivan"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
               <Field label="Fuel type"><Select value={editing.fuel_type} onChange={(e) => setEditing({ ...editing, fuel_type: e.target.value })}>{["Petrol","Diesel","Electric","Hybrid","CNG"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
               <Field label="Transmission"><Select value={editing.transmission} onChange={(e) => setEditing({ ...editing, transmission: e.target.value })}>{["Manual","Automatic"].map((o) => <option key={o}>{o}</option>)}</Select></Field>
-              <Field label="Price (₹)"><TextInput type="number" required value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} /></Field>
+              <Field label="Minimum Price (₹)"><TextInput type="number" min="0" required placeholder="e.g. 700000" value={editing.price ?? ""} onChange={(e) => setEditing({ ...editing, price: e.target.value })} /></Field>\n              <Field label="Maximum Price (₹)"><TextInput type="number" min="0" required placeholder="e.g. 1000000" value={editing.max_price ?? editing.price ?? ""} onChange={(e) => setEditing({ ...editing, max_price: e.target.value })} /></Field>
               <Field label="On-road price (₹)"><TextInput type="number" value={editing.on_road_price} onChange={(e) => setEditing({ ...editing, on_road_price: e.target.value })} /></Field>
               <Field label="Mileage"><TextInput value={editing.mileage} onChange={(e) => setEditing({ ...editing, mileage: e.target.value })} /></Field>
               <Field label="Engine"><TextInput value={editing.engine} onChange={(e) => setEditing({ ...editing, engine: e.target.value })} /></Field>
