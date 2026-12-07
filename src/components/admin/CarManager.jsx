@@ -11,7 +11,25 @@ const EMPTY = {
   colors: "", features: "", tags: "", is_popular: false,
 };
 
-\nfunction formatPrice(amount) {\n  const value = Number(amount) || 0;\n  if (value >= 100000) {\n    const lakhs = value / 100000;\n    return `₹${Number.isInteger(lakhs) ? lakhs : lakhs.toFixed(2).replace(/0+$/, "").replace(/\\.$/, "")} Lakh`;\n  }\n  return `₹${value.toLocaleString("en-IN")}`;\n}\n\nfunction formatPriceRange(minimum, maximum) {\n  const min = Number(minimum) || 0;\n  const max = Number(maximum) || min;\n  if (!min && !max) return "—";\n  return min === max ? formatPrice(min) : `${formatPrice(min)} – ${formatPrice(max)}`;\n}\n\nexport default function CarManager() {
+
+function formatPrice(amount) {
+  const value = Number(amount) || 0;
+  if (value >= 100000) {
+    const lakhs = value / 100000;
+    const label = Number.isInteger(lakhs) ? String(lakhs) : lakhs.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    return `₹${label} Lakh`;
+  }
+  return `₹${value.toLocaleString("en-IN")}`;
+}
+
+function formatPriceRange(minimum, maximum) {
+  const min = Number(minimum) || 0;
+  const max = Number(maximum) || min;
+  if (!min && !max) return "—";
+  return min === max ? formatPrice(min) : `${formatPrice(min)} – ${formatPrice(max)}`;
+}
+
+export default function CarManager() {
   const [items, setItems] = useState(null);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
