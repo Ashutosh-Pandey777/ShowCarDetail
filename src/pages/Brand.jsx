@@ -25,8 +25,9 @@ function inferredModelName(item,brandName=''){
 }
 function ModelListingCard({group,brandName}){
  const lead=[...group.items].sort((a,b)=>Number(a.price||0)-Number(b.price||0))[0];
- const prices=group.items.map(x=>Number(x.price||0)).filter(x=>x>0);const min=prices.length?Math.min(...prices):0;const max=prices.length?Math.max(...prices):0;
- const priceText=min?('Rs. '+(min/100000).toFixed(2)+' Lakh'+(max>min?' - '+(max/100000).toFixed(2)+' Lakh':'')+' onwards'):'Price on request';
+ const minimums=group.items.map(x=>Number(x.price||0)).filter(x=>x>0);const min=minimums.length?Math.min(...minimums):0;const max=group.items.reduce((value,item)=>Math.max(value,Number(item.max_price||item.price||0)),0);
+ const formatPrice=value=>'₹'+(value/100000).toFixed(2)+' Lakh';
+ const priceText=min?(max>min?formatPrice(min)+' - '+formatPrice(max)+' onwards':formatPrice(min)+' onwards'):'Price on request';
  const specs=[lead.safety_rating?lead.safety_rating+' Star Safety':null,lead.mileage?lead.mileage+' kmpl':null,lead.power?lead.power+' bhp':null].filter(Boolean).join('  |  ');
  const modelTitle=String(group.name).toLowerCase().startsWith(brandName.toLowerCase())?group.name:brandName+' '+group.name;
  return <Link to={'/car/'+lead.id} className="grid min-h-[190px] grid-cols-1 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-md sm:grid-cols-[240px_minmax(0,1fr)] sm:px-6">
