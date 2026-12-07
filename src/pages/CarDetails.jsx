@@ -28,6 +28,12 @@ const FRONX_COLOUR_IMAGES = {
   "Opulent Red": "https://img.gaadicdn.com/images/car-images/930x620/Maruti/FRONX/9243/1674108445763/226_opulent-red_ee4641.jpg",
   "Bluish Black": "https://www.carandbike.com/_next/image?q=75&url=https%3A%2F%2Fimages.carandbike.com%2Fcar-images%2Fcolors%2Fmaruti-suzuki%2Ffronx%2Fmaruti-suzuki-fronx-bluish-black.png%3Fv%3D1682397986&w=750"
 };
+const DZIRE_COLOUR_IMAGES = {
+  "Arctic White": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250610052903_Maruti_Suzuki_Dzire_Pearl_Arctic_White%5B1%5D.jpg?fm=auto&q=75&w=728",
+  "Pearl Arctic White": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250610052903_Maruti_Suzuki_Dzire_Pearl_Arctic_White%5B1%5D.jpg?fm=auto&q=75&w=728",
+  "Gallant Red": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250610052916_Maruti_Suzuki_Dzire_Gallant_Red%5B1%5D.jpg?fm=auto&q=75&w=728",
+  "Alluring Blue": "https://cdn-s3.autocarindia.com/legacy/cdni/mmv_images/colors/20250610052749_Maruti_Suzuki_Dzire_Alluring_Blue%5B1%5D.jpg?fm=auto&q=75&w=728"
+};
 const colourImageFor = (name) => BREZZA_COLOUR_IMAGES[name] || BREZZA_COLOUR_IMAGES[String(name || "").trim()] || "";
 
 export default function CarDetails() {
@@ -49,7 +55,8 @@ export default function CarDetails() {
   const colors=modelColors.length?modelColors:variantColors.filter((item,index,list)=>colourLabel(item)&&list.findIndex(x=>colourLabel(x).toLowerCase()===colourLabel(item).toLowerCase())===index);
   const isBrezza=/brezza/i.test(car.name||"");
   const isFronx=/fronx/i.test(car.name||"");
-  const colorImages={...(isBrezza?BREZZA_COLOUR_IMAGES:{}),...(isFronx?FRONX_COLOUR_IMAGES:{}),...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
+  const isDzire=/dzire/i.test(car.name||"");
+  const colorImages={...(isBrezza?BREZZA_COLOUR_IMAGES:{}),...(isFronx?FRONX_COLOUR_IMAGES:{}),...(isDzire?DZIRE_COLOUR_IMAGES:{}),...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
   const activeGallery=gallery;
   const filteredVariants=variants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const chosen=variants.filter((v,i)=>selectedVariants.includes(i));
