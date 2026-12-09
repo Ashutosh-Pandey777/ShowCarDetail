@@ -17,6 +17,15 @@ export default function Compare(){
  const rows=[
   ['Price',c=>fmtPrice(c.price)],['On-road price',c=>fmtPrice(c.on_road_price)],['Body type',c=>c.body_type],['Fuel type',c=>c.fuel_type],['Transmission',c=>c.transmission],['Mileage / Range',c=>c.fuel_type==='Electric'?(c.range_km?c.range_km+' km':'—'):(c.mileage||'—')],['Engine',c=>c.engine],['Power',c=>c.power],['Torque',c=>c.torque],['Seating',c=>c.seating?c.seating+' persons':'—'],['Boot space',c=>c.boot_space],['Safety rating',c=>c.safety_rating?c.safety_rating+'/5':'—']
  ];
+ const extraSpecRows=useMemo(()=>{
+  if(selected.length!==2)return [];
+  const labels=[...new Set(selected.flatMap(car=>(Array.isArray(car.specifications)?car.specifications:[]).flatMap(group=>(group.items||[]).map(item=>item.label).filter(Boolean))))];
+  const builtIn=new Set(rows.map(([label])=>label.toLowerCase()));
+  return labels.filter(label=>!builtIn.has(String(label).toLowerCase())).map(label=>[label,car=>{
+   const item=(Array.isArray(car.specifications)?car.specifications:[]).flatMap(group=>group.items||[]).find(x=>x.label===label);
+   return item?.value||'—';
+  }]);
+ },[selected]);
  return <main className="min-h-screen bg-[#f5f6f8] text-slate-900">
   <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
    <Link to="/" className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-red-600"><ArrowLeft className="h-4 w-4"/> Back to home</Link>
@@ -30,7 +39,7 @@ export default function Compare(){
     <div className="border-b border-slate-200 px-5 py-4"><h2 className="text-lg font-extrabold">Detailed Comparison</h2><p className="mt-1 text-xs text-slate-500">Side-by-side specifications of selected cars</p></div>
     <div className="grid grid-cols-[minmax(112px,.8fr)_minmax(0,1fr)_minmax(0,1fr)]">
      <div className="bg-slate-50 p-3 text-xs font-bold uppercase tracking-wide text-slate-500">Specification</div><div className="border-l border-slate-100 p-3 text-sm font-bold">{selected[0].name}</div><div className="border-l border-slate-100 p-3 text-sm font-bold">{selected[1].name}</div>
-     {rows.map(([label,get],i)=><React.Fragment key={label}><div className={'border-t border-slate-100 p-3 text-xs font-semibold text-slate-500 '+(i%2?'bg-slate-50':'')}>{label}</div><div className={'border-l border-t border-slate-100 p-3 text-sm font-semibold '+(i%2?'bg-slate-50':'')}>{get(selected[0])||'—'}</div><div className={'border-l border-t border-slate-100 p-3 text-sm font-semibold '+(i%2?'bg-slate-50':'')}>{get(selected[1])||'—'}</div></React.Fragment>)}
+     {[...rows,...extraSpecRows].map(([label,get],i)=><React.Fragment key={label}><div className={'border-t border-slate-100 p-3 text-xs font-semibold text-slate-500 '+(i%2?'bg-slate-50':'')}>{label}</div><div className={'border-l border-t border-slate-100 p-3 text-sm font-semibold '+(i%2?'bg-slate-50':'')}>{get(selected[0])||'—'}</div><div className={'border-l border-t border-slate-100 p-3 text-sm font-semibold '+(i%2?'bg-slate-50':'')}>{get(selected[1])||'—'}</div></React.Fragment>)}
     </div>
    </section>}
    {!loading&&cars.length===0&&<p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Abhi inventory mein cars nahi hain. Admin Dashboard → Cars se cars add karein.</p>}
