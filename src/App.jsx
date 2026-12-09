@@ -63,6 +63,7 @@ const AuthenticatedApp = () => (
       <Route path="/vehicle-category/find-new-cars" element={<FindNewVehicles vehicle="Car" />} />
       <Route path="/vehicle-category/find-new-bikes" element={<FindNewVehicles vehicle="Bike" />} />
       <Route path="/vehicle-category/find-used-cars" element={<FindNewVehicles vehicle="Car" mode="Used" />} />
+      <Route path="/vehicle-category/upcoming-cars" element={<FindNewVehicles vehicle="Car" mode="Upcoming" />} />
       <Route path="/vehicle-category/find-electric-cars" element={<FindNewVehicles vehicle="Car" mode="Electric" />} />
       <Route path="/vehicle-category/popular-bikes" element={<VehicleDiscovery vehicle="Bike" section="popular" />} />
       <Route path="/vehicle-category/upcoming-bikes" element={<VehicleDiscovery vehicle="Bike" section="upcoming" />} />
