@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown, CarFront } from "lucide-react";
 import * as XLSX from "xlsx";
 
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
