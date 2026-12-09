@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown, CarFront } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown, CarFront, Eye, EyeOff } from "lucide-react";
 import * as XLSX from "xlsx";
 
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const clone = value => JSON.parse(JSON.stringify(value || []));
-const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", colors: [], specifications: [] });
+const emptyVariant = () => ({ name: "", is_visible: true, price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", colors: [], specifications: [] });
 
 
 function downloadTemplate() {
@@ -84,7 +84,7 @@ async function migrateLegacyVariantRows(rows) {
       if (variantName.toLowerCase().startsWith(modelName.toLowerCase())) variantName = variantName.slice(modelName.length).trim();
       variantName = variantName || String(child.name || "Variant");
       const variant = {
-        name: variantName, price: child.price || 0, fuel_type: child.fuel_type || "",
+        name: variantName, is_visible: child.is_visible !== false, price: child.price || 0, fuel_type: child.fuel_type || "",
         transmission: child.transmission || "", mileage: child.mileage || "",
         engine: child.engine || "", power: child.power || "", torque: child.torque || "",
         specifications: child.specifications || []
@@ -150,6 +150,7 @@ export default function CarSpecificationManager() {
   const updateVariant = (index, patch) => setVariants(current => current.map((v, i) => i === index ? { ...v, ...patch } : v));
   const addVariant = () => { setVariants(current => [...current, emptyVariant()]); setActiveVariant(variants.length); };
   const removeVariant = index => { setVariants(current => current.filter((_, i) => i !== index)); setActiveVariant(0); };
+  const toggleVariantVisibility = index => updateVariant(index, { is_visible: variants[index]?.is_visible === false ? true : false });
   const updateSection = (variantIndex, sectionIndex, patch) => setVariants(current => current.map((v, i) => i !== variantIndex ? v : ({ ...v, specifications: v.specifications.map((s, j) => j === sectionIndex ? { ...s, ...patch } : s) })));
   const updateItem = (variantIndex, sectionIndex, itemIndex, patch) => setVariants(current => current.map((v, i) => i !== variantIndex ? v : ({ ...v, specifications: v.specifications.map((s, j) => j !== sectionIndex ? s : ({ ...s, items: s.items.map((item, k) => k === itemIndex ? { ...item, ...patch } : item) })) })));
   const addSection = index => updateVariant(index, { specifications: [...(variants[index]?.specifications || []), { section: "New Section", items: [] }] });
@@ -206,7 +207,7 @@ export default function CarSpecificationManager() {
             <button onClick={save} disabled={saving} className="btn-showcardetail flex items-center gap-2 px-4 py-2 text-xs">{saving?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4"/>} Save</button>
           </div>
           <div className="flex flex-wrap gap-2 border-b border-hairline pb-3">
-            {variants.map((variant,index)=><button key={index} onClick={()=>setActiveVariant(index)} className={`rounded-lg border px-4 py-2 text-sm ${activeVariant===index?"border-primary bg-primary/10 text-primary":"border-hairline text-muted-foreground"}`}>{variant.name || "New Variant"}</button>)}
+            {variants.map((variant,index)=><div key={index} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${activeVariant===index?"border-primary bg-primary/10 text-primary":"border-hairline text-muted-foreground"}`}><button type="button" onClick={()=>setActiveVariant(index)} className={`px-2 py-1 text-sm ${variant.is_visible===false?"line-through opacity-60":""}`}>{variant.name || "New Variant"}</button><button type="button" title={variant.is_visible===false?"Show variant on website":"Hide variant from website"} aria-label={variant.is_visible===false?"Show variant":"Hide variant"} onClick={()=>toggleVariantVisibility(index)} className="rounded p-1 hover:bg-secondary">{variant.is_visible===false?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></div>)}
           </div>
           {variants[activeVariant] && <div className="space-y-4 rounded-xl border border-hairline bg-card p-4">
             <div className="flex items-center justify-between"><h4 className="font-semibold">{variants[activeVariant].name || "Variant Details"}</h4><button onClick={()=>removeVariant(activeVariant)} className="text-xs text-red-500"><Trash2 className="mr-1 inline h-4 w-4"/>Remove Variant</button></div>
