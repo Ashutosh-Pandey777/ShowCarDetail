@@ -154,7 +154,7 @@ export default function CarManager() {
             <div className="grid sm:grid-cols-2 gap-4">
               <Field label="Vehicle / Variant Name"><TextInput required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
               <Field label="Brand"><TextInput required value={editing.brand} onChange={(e) => setEditing({ ...editing, brand: e.target.value })} /></Field>
-              <Field label="Car condition"><Select value={editing.condition || ""} onChange={(e) => setEditing({ ...editing, condition: e.target.value })}><option value="">Select Condition</option>{["New","Used","Upcoming"].map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>
+              <Field label="Show in"><Select value={editing.condition || ""} onChange={(e) => setEditing({ ...editing, condition: e.target.value })}><option value="">Select</option>{["New","Used","Upcoming"].map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>
               <Field label="Brand slug"><TextInput value={editing.brand_slug} onChange={(e) => setEditing({ ...editing, brand_slug: e.target.value })} /></Field>
               <Field label="Generation (e.g. 2022–Present)"><TextInput value={editing.generation || ""} onChange={(e) => setEditing({ ...editing, generation: e.target.value })} /></Field>
               <Field label="City"><TextInput value={editing.city} onChange={(e) => setEditing({ ...editing, city: e.target.value })} /></Field>
