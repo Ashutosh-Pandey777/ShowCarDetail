@@ -13,7 +13,7 @@ const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const BODY_TYPES=['SUV','Compact SUV','Hatchback','Sedan','MUV','Coupe','Convertible','Pickup'];
 const FUEL_TYPES=['Petrol','Diesel','Electric','CNG','Hybrid'];
 const tagsOf=x=>Array.isArray(x.tags)?x.tags.map(String):String(x.tags||'').split(',');
-const isUpcoming=x=>x.is_upcoming===true||String(x.condition||x.status||'').toLowerCase()==='upcoming'||tagsOf(x).some(t=>t.trim().toLowerCase()==='upcoming');
+const isUpcoming=x=>String(x.condition||x.status||'').trim().toLowerCase()==='upcoming';
 const isPopularBike=x=>x.is_popular===true||x.is_popular==='true';
 function TwoWheelerCard({item,kind}){return <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"><div className="aspect-[16/10] bg-slate-100"><img src={item.image_url||'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800'} alt={item.brand+' '+item.name} className="h-full w-full object-cover"/></div><div className="p-4"><p className="text-xs font-semibold uppercase text-red-600">{item.brand||kind}</p><h2 className="mt-1 font-bold text-slate-900">{item.name||kind}</h2><p className="mt-2 text-lg font-extrabold text-slate-900">{Number(item.price)>0?'₹'+Number(item.price).toLocaleString('en-IN'):'Price coming soon'}</p><p className="mt-1 text-xs text-slate-500">{item.engine||item.engine_cc||item.fuel_type||kind}</p>{isUpcoming(item)&&<span className="mt-3 inline-block rounded bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">Upcoming</span>}</div></article>}
 export default function VehicleDiscovery({vehicle='Bike',section='brand'}){
@@ -25,7 +25,7 @@ export default function VehicleDiscovery({vehicle='Bike',section='brand'}){
  const budgetOptions=useMemo(()=>{const defaults=cfg.budgets.map(([title,min,max])=>({title,min,max,mode:'price',active:true}));if(kind!=='Car'||!budgetItems.length)return defaults;const saved=budgetItems.map(x=>{let d={};try{d=JSON.parse(x.description||'{}')}catch{}return {...d,...x,title:x.title,min:Number(d.min??x.min)||0,max:Number(d.max??x.max)||999999999,mode:d.mode||'price'};});const merged=defaults.map(d=>{const found=saved.find(x=>x.title===d.title);return found?{...d,...found}:d;});const extras=saved.filter(x=>!defaults.some(d=>d.title===x.title));return [...merged,...extras].filter(x=>x.active!==false).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));},[cfg.budgets,kind,budgetItems]);
  const visible=useMemo(()=>{
   let rows=items.filter(x=>x.active!==false);
-  if(kind==='Car')rows=rows.filter(x=>String(x.condition||x.listing_type||'New').toLowerCase()!=='used');
+  if(kind==='Car')rows=rows.filter(x=>section==='upcoming'?isUpcoming(x):String(x.condition||x.listing_type||'').trim().toLowerCase()==='new');
   if(section==='popular')rows=rows.filter(isPopularBike);
   if(section==='upcoming')rows=rows.filter(isUpcoming);
   if(section==='brand'&&brand)rows=rows.filter(x=>norm(x.brand)===norm(brand));
