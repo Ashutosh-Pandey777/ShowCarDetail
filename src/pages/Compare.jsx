@@ -7,6 +7,7 @@ import CarPhoto from '@/components/CarPhoto';
 export default function Compare(){
  const [cars,setCars]=useState([]),[selected,setSelected]=useState([]),[picker,setPicker]=useState(false),[slot,setSlot]=useState(0),[query,setQuery]=useState(''),[loading,setLoading]=useState(true);
  useEffect(()=>{base44.entities.Car.list('-created_date',500).then(setCars).catch(()=>setCars([])).finally(()=>setLoading(false));},[]);
+ useEffect(()=>{if(!cars.length)return;const params=new URLSearchParams(window.location.search);const first=params.get('car1'),second=params.get('car2');if(!first||!second)return;const a=cars.find(car=>String(car.id)===first),b=cars.find(car=>String(car.id)===second);if(a&&b)setSelected([a,b]);},[cars]);
  const compareCondition=String(selected[0]?.condition||selected[0]?.listing_type||'New').trim().toLowerCase();
  const pool=useMemo(()=>cars.filter(c=>String(c.condition||c.listing_type||'').trim().toLowerCase()===compareCondition&&!selected.some(s=>s.id===c.id)&&((c.name||'')+' '+(c.brand||'')).toLowerCase().includes(query.toLowerCase())),[cars,selected,query,compareCondition]);
  const openPicker=i=>{setSlot(i);setQuery('');setPicker(true);};
