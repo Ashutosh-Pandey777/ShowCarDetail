@@ -29,107 +29,152 @@ function downloadTemplate() {
 function parseWorkbook(file, existingVariants = [], selectedCarName = "") {
   return file.arrayBuffer().then(buffer => {
     const workbook = XLSX.read(buffer, { type: "array" });
+    const modelKey = normalize(selectedCarName);
+    const modelNames = ["Alto K10", "S-Presso", "Celerio", "Wagon R", "Swift", "Dzire", "Eeco"];
+    const modelName = modelNames.find(name => normalize(name) === modelKey);
+    if (!modelName) throw new Error("Pehle Excel ke 7 models mein se matching car select karein.");
 
-    // Restore only Swift VXi Opt from the Maruti Arena workbook.
-    // This path merges one variant and preserves every other existing Swift variant.
-    if (workbook.Sheets["Swift Variants"] && workbook.Sheets["Swift Features"]) {
-      if (normalize(selectedCarName) !== "swift") {
-        throw new Error("Maruti Arena workbook ka Swift VXi Opt data add karne ke liye pehle Swift model select karein.");
+    const commonRows = XLSX.utils.sheet_to_json(workbook.Sheets["Common Specs"], { header: 1, defval: "" });
+    const commonHeaderIndex = commonRows.findIndex(row => normalize(row[0]) === "item");
+    if (commonHeaderIndex < 0) throw new Error("Common Specs sheet mein Item header nahi mila.");
+    const commonHeaders = commonRows[commonHeaderIndex].map(value => String(value || "").trim());
+    const modelColumn = commonHeaders.findIndex(value => normalize(value) === modelKey);
+    if (modelColumn < 0) throw new Error("Common Specs mein " + modelName + " ka column nahi mila.");
+
+    const commonMap = {};
+    for (const row of commonRows.slice(commonHeaderIndex + 1)) {
+      const label = String(row[0] || "").trim();
+      const value = String(row[modelColumn] ?? "").trim();
+      if (label && value) commonMap[label] = value;
+    }
+    const priceLabel = commonMap["Ex-showroom range (CarDekho/CarWale)"] || "";
+    const lakhValues = [...priceLabel.matchAll(/(\d+(?:\.\d+)?)\s*lakh/gi)].map(match => Number(match[1]));
+    const minPrice = lakhValues.length ? Math.round(Math.min(...lakhValues) * 100000) : 0;
+    const maxPrice = lakhValues.length > 1 ? Math.round(Math.max(...lakhValues) * 100000) : 0;
+    const modelSpecifications = [{
+      section: "Common Specifications",
+      items: Object.entries(commonMap).map(([label, value]) => ({ label, value }))
+    }];
+
+    const variantSheetName = modelName + " Variants";
+    const featureSheetName = modelName + " Features";
+    const variantSheet = workbook.Sheets[variantSheetName];
+    if (!variantSheet) throw new Error(variantSheetName + " sheet nahi mili.");
+    const rows = XLSX.utils.sheet_to_json(variantSheet, { header: 1, defval: "" });
+    const headerIndex = rows.findIndex(row => row.some(cell => normalize(cell) === "variant"));
+    if (headerIndex < 0) throw new Error(variantSheetName + " mein Variant header nahi mila.");
+    const headers = rows[headerIndex].map(value => String(value || "").trim());
+    const col = name => headers.findIndex(header => normalize(header) === normalize(name));
+    const valueAt = (row, name) => {
+      const index = col(name);
+      return index < 0 ? "" : row[index] ?? "";
+    };
+    const variantRows = rows.slice(headerIndex + 1).filter(row => String(valueAt(row, "Variant")).trim());
+
+    const featureRows = featureSheetName && workbook.Sheets[featureSheetName]
+      ? XLSX.utils.sheet_to_json(workbook.Sheets[featureSheetName], { header: 1, defval: "" })
+      : [];
+    const featureHeaderIndex = featureRows.findIndex(row => normalize(row[0]) === "category" && normalize(row[1]) === "feature");
+    const featureHeaders = featureHeaderIndex >= 0 ? featureRows[featureHeaderIndex].map(value => String(value || "").trim()) : [];
+    const featureColumns = featureHeaders.map((header, index) => ({ header, index })).filter(item => item.index >= 2 && item.header);
+
+    const variants = variantRows.map(row => {
+      const name = String(valueAt(row, "Variant")).trim();
+      const fuel = String(valueAt(row, "Fuel")).trim();
+      const transmission = String(valueAt(row, "Transmission")).trim();
+      const engine = String(valueAt(row, "Engine")).trim();
+      const power = String(valueAt(row, "Power")).trim();
+      const mileage = String(valueAt(row, "Mileage (ARAI)")).trim();
+      const onRoad = valueAt(row, "On-road price, New Delhi (Rs lakh)");
+      const exShowroom = valueAt(row, "Ex-showroom (Rs lakh)");
+      const onRoadAlternate = valueAt(row, "On-road, New Delhi (Rs lakh)");
+      const priceLakh = Number(onRoad !== "" ? onRoad : (onRoadAlternate !== "" ? onRoadAlternate : exShowroom));
+      const specifications = [];
+      const add = (sectionName, label, value) => {
+        if (value === "" || value == null) return;
+        let section = specifications.find(item => item.section === sectionName);
+        if (!section) { section = { section: sectionName, items: [] }; specifications.push(section); }
+        section.items.push({ label, value: String(value) });
+      };
+      add("Engine & Transmission", "Fuel", fuel);
+      add("Engine & Transmission", "Transmission", transmission);
+      add("Engine & Transmission", "Engine", engine);
+      add("Engine & Transmission", "Power", power);
+      add("Engine & Transmission", "Mileage (ARAI)", mileage);
+      const seats = valueAt(row, "Seats");
+      add("Dimensions & Capacity", "Seats", seats);
+      const dualTone = valueAt(row, "Dual-tone");
+      add("Exterior", "Dual-tone", dualTone);
+      if (Number.isFinite(priceLakh) && priceLakh > 0) {
+        add("Price", onRoad !== "" || onRoadAlternate !== "" ? "On-road Price (New Delhi)" : "Ex-showroom Price", "₹" + priceLakh.toFixed(2) + " lakh");
       }
-      const variantRows = XLSX.utils.sheet_to_json(workbook.Sheets["Swift Variants"], { header: 1, defval: "" });
-      const headerIndex = variantRows.findIndex(row => row.some(cell => normalize(cell) === "variant"));
-      if (headerIndex < 0) throw new Error("Swift Variants sheet mein Variant header nahi mila.");
-      const headers = variantRows[headerIndex].map(value => String(value || "").trim());
-      const row = variantRows.slice(headerIndex + 1).find(values =>
-        normalize(values[headers.findIndex(h => normalize(h) === "variant")]) === "vxiopt"
-      );
-      if (!row) throw new Error("Swift Variants sheet mein VXi Opt variant nahi mila.");
-      const get = name => row[headers.findIndex(h => normalize(h) === normalize(name))] ?? "";
-      const priceLakh = Number(get("On-road price, New Delhi (Rs lakh)"));
-      const restored = {
-        name: "VXi Opt",
+      // Preserve every populated source column, including columns added later to the workbook.
+      headers.forEach((header, index) => {
+        if (!header || normalize(header) === "variant" || normalize(header) === "fuel" ||
+            normalize(header) === "transmission" || normalize(header) === "engine" ||
+            normalize(header) === "power" || normalize(header) === "mileagearai" ||
+            normalize(header) === "onroadpricenewdelhirs lakh" || normalize(header) === "exshowroomrslakh" ||
+            normalize(header) === "onroadnewdelhirs lakh" || normalize(header) === "seats" ||
+            normalize(header) === "dualtone" || normalize(header) === "number") return;
+        const value = row[index];
+        if (value !== "" && value != null) add("Other Variant Details", header, value);
+      });
+
+      if (featureHeaderIndex >= 0) {
+        let category = "General";
+        for (const featureRow of featureRows.slice(featureHeaderIndex + 1)) {
+          const label = String(featureRow[1] || "").trim();
+          if (!label) {
+            if (String(featureRow[0] || "").trim()) category = String(featureRow[0]).trim();
+            continue;
+          }
+          const matchedColumn = featureColumns.find(item => normalize(item.header) === normalize(name) ||
+            (normalize(item.header) === "vxio" && normalize(name) === "vxiopt"));
+          if (!matchedColumn) continue;
+          const featureValue = String(featureRow[matchedColumn.index] ?? "").trim();
+          if (!featureValue) continue; // Blank means unspecified in the source, not "No".
+          add(category, label, featureValue);
+        }
+      }
+
+      return {
+        name,
         is_visible: true,
-        price: Number.isFinite(priceLakh) ? Math.round(priceLakh * 100000) : 0,
-        fuel_type: String(get("Fuel") || ""),
-        transmission: String(get("Transmission") || ""),
-        mileage: String(get("Mileage (ARAI)") || ""),
-        engine: String(get("Engine") || ""),
-        power: String(get("Power") || ""),
+        price: Number.isFinite(priceLakh) && priceLakh > 0 ? Math.round(priceLakh * 100000) : 0,
+        fuel_type: fuel,
+        transmission,
+        mileage,
+        engine,
+        power,
         torque: "",
         colors: [],
-        specifications: []
+        dual_tone: String(dualTone || ""),
+        specifications
       };
-      const addSpec = (sectionName, label, value) => {
-        let section = restored.specifications.find(item => item.section === sectionName);
-        if (!section) {
-          section = { section: sectionName, items: [] };
-          restored.specifications.push(section);
-        }
-        section.items.push({ label, value: String(value ?? "") });
-      };
-      addSpec("Engine & Transmission", "Engine", restored.engine);
-      addSpec("Engine & Transmission", "Max Power", restored.power);
-      addSpec("Engine & Transmission", "Mileage (ARAI)", restored.mileage);
-      addSpec("Price", "On-road Price (New Delhi)", "₹" + (priceLakh || 0).toFixed(2) + " lakh");
-
-      const featureRows = XLSX.utils.sheet_to_json(workbook.Sheets["Swift Features"], { header: 1, defval: "" });
-      const featureHeaderIndex = featureRows.findIndex(values =>
-        normalize(values[0]) === "category" && normalize(values[1]) === "feature"
-      );
-      if (featureHeaderIndex >= 0) {
-        const featureHeaders = featureRows[featureHeaderIndex].map(value => String(value || "").trim());
-        const vxiOptIndex = featureHeaders.findIndex(value => normalize(value) === "vxi(o)");
-        if (vxiOptIndex >= 0) {
-          let category = "General";
-          for (const values of featureRows.slice(featureHeaderIndex + 1)) {
-            const label = String(values[1] || "").trim();
-            if (!label) {
-              if (String(values[0] || "").trim()) category = String(values[0]).trim();
-              continue;
-            }
-            const value = String(values[vxiOptIndex] ?? "").trim();
-            if (value) addSpec(category, label, value);
-          }
-        }
-      }
-      const merged = existingVariants.filter(item => normalize(item.name) !== "vxiopt");
-      merged.push(restored);
-      return merged;
-    }
-    const variantSheet = workbook.Sheets.Variants || workbook.Sheets[workbook.SheetNames[0]];
-    const specSheet = workbook.Sheets.Specifications;
-    if (!variantSheet) throw new Error("Excel file mein Variants sheet nahi mili. Template download karke use karein.");
-    const variantRows = XLSX.utils.sheet_to_json(variantSheet, { defval: "" });
-    const specRows = specSheet ? XLSX.utils.sheet_to_json(specSheet, { defval: "" }) : [];
-    if (!variantRows.length) throw new Error("Variants sheet mein kam se kam ek variant add karein.");
-    const variants = variantRows.map(row => ({
-      name: String(row["Variant Name"] || row.Variant || "").trim(),
-      price: Number(row.Price) || 0,
-      fuel_type: String(row["Fuel Type"] || ""),
-      transmission: String(row.Transmission || ""),
-      mileage: String(row.Mileage || ""),
-      engine: String(row.Engine || ""),
-      power: String(row.Power || ""),
-      torque: String(row.Torque || ""),
-      colors: [],
-      specifications: []
-    })).filter(v => v.name);
-    for (const row of specRows) {
-      const variant = variants.find(v => normalize(v.name) === normalize(row["Variant Name"] || row.Variant));
-      if (!variant) continue;
-      const sectionName = String(row.Section || "General").trim() || "General";
-      let section = variant.specifications.find(s => s.section === sectionName);
-      if (!section) { section = { section: sectionName, items: [] }; variant.specifications.push(section); }
-      const label = String(row.Specification || row.Spec || "").trim();
-      if (label) section.items.push({ label, value: String(row.Value ?? "") });
-    }
-    return variants.map(v => {
-      const old = existingVariants.find(x => normalize(x.name) === normalize(v.name));
-      return { ...old, ...v, specifications: v.specifications.length ? v.specifications : (old?.specifications || []) };
     });
+
+    if (!variants.length) throw new Error(variantSheetName + " mein koi variant data nahi mila.");
+    const merged = existingVariants.filter(old => !variants.some(next => normalize(old.name) === normalize(next.name)));
+    merged.push(...variants);
+    return {
+      variants: merged,
+      modelSpecifications,
+      modelData: {
+        price: minPrice,
+        max_price: maxPrice,
+        price_range_label: priceLabel,
+        body_type: commonMap["Body type"] || "",
+        fuel_type: commonMap["Fuel options"] || "",
+        engine: commonMap["Engine"] || "",
+        power: commonMap["Petrol power"] || "",
+        mileage: commonMap["Mileage (ARAI)"] || "",
+        transmission: commonMap["Transmission"] || "",
+        seating: commonMap["Seats"] || "",
+        showroom: commonMap["Showroom"] || ""
+      }
+    };
   });
 }
-
 async function migrateLegacyVariantRows(rows) {
   const groups = new Map();
   rows.filter(car => car.model_name && normalize(car.name) !== normalize(car.model_name)).forEach(car => {
@@ -179,6 +224,8 @@ export default function CarSpecificationManager() {
   const [cars, setCars] = useState(null);
   const [selectedId, setSelectedId] = useState("");
   const [variants, setVariants] = useState([]);
+  const [modelSpecifications, setModelSpecifications] = useState([]);
+  const [modelData, setModelData] = useState({});
   const [search, setSearch] = useState("");
   const [activeVariant, setActiveVariant] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -197,6 +244,8 @@ export default function CarSpecificationManager() {
     if (!selectedId && safe.length) {
       setSelectedId(safe[0].id);
       setVariants(clone(safe[0].variants));
+      setModelSpecifications(clone(safe[0].model_specifications));
+      setModelData({ price: safe[0].price ?? "", max_price: safe[0].max_price ?? "", price_range_label: safe[0].price_range_label || "" });
     }
     return safe;
   };
@@ -210,6 +259,8 @@ export default function CarSpecificationManager() {
   const chooseCar = car => {
     setSelectedId(car.id);
     setVariants(clone(car.variants));
+    setModelSpecifications(clone(car.model_specifications));
+    setModelData({ price: car.price ?? "", max_price: car.max_price ?? "", price_range_label: car.price_range_label || "" });
     setActiveVariant(0);
     setMessage("");
     setError("");
@@ -228,9 +279,19 @@ export default function CarSpecificationManager() {
     setSaving(true); setError(""); setMessage("");
     try {
       const variantsToSave = variants.map(variant => ({ ...variant, colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean) }));
-      await base44.entities.Car.update(selected.id, { variants: variantsToSave });
+      await base44.entities.Car.update(selected.id, {
+        variants: variantsToSave,
+        model_specifications: modelSpecifications,
+        price: Number(modelData.price) || 0,
+        max_price: Number(modelData.max_price) || 0,
+        price_range_label: modelData.price_range_label || ""
+      });
       setVariants(variantsToSave);
-      setCars(current => current.map(car => car.id === selected.id ? { ...car, variants: clone(variantsToSave) } : car));
+      setCars(current => current.map(car => car.id === selected.id ? {
+        ...car, variants: clone(variantsToSave), model_specifications: clone(modelSpecifications),
+        price: Number(modelData.price) || 0, max_price: Number(modelData.max_price) || 0,
+        price_range_label: modelData.price_range_label || ""
+      } : car));
       setMessage("Car variants and specifications saved successfully.");
     } catch (e) { setError(e.message || "Unable to save variants."); }
     finally { setSaving(false); }
@@ -240,9 +301,11 @@ export default function CarSpecificationManager() {
     setUploading(true); setError(""); setMessage("");
     try {
       const parsed = await parseWorkbook(file, variants, selected.name);
-      setVariants(parsed);
+      setVariants(parsed.variants);
+      setModelSpecifications(parsed.modelSpecifications);
+      setModelData(parsed.modelData);
       setActiveVariant(0);
-      setMessage(parsed.length + " variants Excel se load ho gaye. Save button dabakar car model mein save karein.");
+      setMessage(parsed.variants.length + " variants aur Common Specs Excel se load ho gaye. Save button dabakar car model mein save karein.");
     } catch (e) { setError(e.message || "Excel upload failed."); }
     finally { setUploading(false); }
   };
@@ -273,6 +336,22 @@ export default function CarSpecificationManager() {
             <button onClick={addVariant} className="btn-ghost flex items-center gap-1 px-3 py-2 text-xs"><Plus className="h-4 w-4"/> Add Variant</button>
             <button onClick={save} disabled={saving} className="btn-showcardetail flex items-center gap-2 px-4 py-2 text-xs">{saving?<Loader2 className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4"/>} Save</button>
           </div>
+          {modelSpecifications.length > 0 && <div className="rounded-xl border border-hairline bg-card p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-semibold">Model Common Specifications</h4>
+              <span className="text-xs text-muted-foreground">Minimum / Maximum price</span>
+            </div>
+            <div className="mb-3 grid gap-3 sm:grid-cols-2">
+              <label className="text-xs text-muted-foreground">Minimum Price (₹)<input type="number" min="0" value={modelData.price ?? ""} onChange={e=>setModelData(current=>({...current,price:e.target.value}))} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+              <label className="text-xs text-muted-foreground">Maximum Price (₹)<input type="number" min="0" value={modelData.max_price ?? ""} onChange={e=>setModelData(current=>({...current,max_price:e.target.value}))} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+            </div>
+            <div className="space-y-3">
+              {modelSpecifications.map((section,si)=><div key={si} className="rounded-lg border border-hairline">
+                <div className="border-b border-hairline p-3 text-sm font-semibold">{section.section}</div>
+                {(section.items||[]).map((item,ii)=><div key={ii} className="grid grid-cols-2 gap-2 border-b border-hairline p-3 text-sm last:border-0"><span className="text-muted-foreground">{item.label}</span><span className="font-medium">{item.value}</span></div>)}
+              </div>)}
+            </div>
+          </div>}
           <div className="flex flex-wrap gap-2 border-b border-hairline pb-3">
             {variants.map((variant,index)=><div key={index} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${activeVariant===index?"border-primary bg-primary/10 text-primary":"border-hairline text-muted-foreground"}`}><button type="button" onClick={()=>setActiveVariant(index)} className={`px-2 py-1 text-sm ${variant.is_visible===false?"line-through opacity-60":""}`}>{variant.name || "New Variant"}</button><button type="button" title={variant.is_visible===false?"Show variant on website":"Hide variant from website"} aria-label={variant.is_visible===false?"Show variant":"Hide variant"} onClick={()=>toggleVariantVisibility(index)} className="rounded p-1 hover:bg-secondary">{variant.is_visible===false?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></div>)}
           </div>
