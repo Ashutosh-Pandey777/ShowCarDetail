@@ -166,7 +166,10 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
   const entries = colors.map((item, index) => {
     const name = typeof item === "string" ? item.trim() : String(item?.name || "").trim();
     if (!name) return null;
-    const mappedImage = Object.entries(images || {}).find(([key]) => String(key).trim().toLowerCase() === name.toLowerCase())?.[1];
+    const normalizedName = name.toLowerCase().replace(/\\s+/g, " ");
+    const mappedImage = Object.entries(images || {}).find(([key]) =>
+      String(key).trim().toLowerCase().replace(/\\s+/g, " ") === normalizedName
+    )?.[1];
     const image = (typeof item === "object" && (item?.image_url || item?.image || item?.url)) || mappedImage || fallbackImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
     return { name, image, hex, index };
@@ -177,18 +180,16 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
   return <div>
     <h2 className="text-2xl font-bold">{title}</h2>
     {entries.length ? <>
-      <p className="mt-2 text-base text-slate-600">{title.replace(/ Colours$/, "")} is offered in {entries.length} colour{entries.length===1?"":"s"}, including {entries.map(x=>x.name).join(", ")}.</p>
       <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="relative flex min-h-[280px] items-center justify-center bg-white p-5 sm:min-h-[390px] sm:p-8">
-          {active?.image ? <img key={active.image} src={active.image} alt={title+" - "+active.name} className="max-h-[360px] w-full object-contain" onError={(e) => { if (fallbackImage && e.currentTarget.src !== fallbackImage) e.currentTarget.src = fallbackImage; else e.currentTarget.style.visibility = "hidden"; }} /> : <p className="text-sm text-slate-500">Add a vehicle image in Admin Dashboard to preview colours.</p>}
+          {active?.image ? <img key={active.image + selected} src={active.image} alt={title} className="max-h-[360px] w-full object-contain" onError={(e) => { if (fallbackImage && e.currentTarget.src !== fallbackImage) e.currentTarget.src = fallbackImage; else e.currentTarget.style.visibility = "hidden"; }} /> : <p className="text-sm text-slate-500">Add a vehicle image in Admin Dashboard to preview colours.</p>}
         </div>
-        <div className="bg-slate-50 px-4 py-6 text-center sm:px-8">
+        <div className="bg-slate-50 px-4 py-6 sm:px-8">
           <div className="flex flex-wrap items-center justify-center gap-3">
             {entries.map((entry, i)=><button key={entry.name+i} type="button" aria-label={entry.name} title={entry.name} onClick={()=>setSelected(i)} className={"flex h-11 w-11 items-center justify-center rounded-xl border bg-white shadow-sm "+(selected===i?"border-slate-500 ring-2 ring-slate-300":"border-slate-200")}>
               <span className="h-8 w-8 rounded-lg border border-black/10" style={{backgroundColor:entry.hex}}>{selected===i?<span className="grid h-full place-items-center text-slate-700">✓</span>:null}</span>
             </button>)}
           </div>
-          <p className="mt-4 text-lg font-medium text-slate-800">{active?.name}</p>
         </div>
       </div>
     </> : <p className="mt-2 text-sm text-slate-500">Colour options will appear when added in Admin Dashboard.</p>}
