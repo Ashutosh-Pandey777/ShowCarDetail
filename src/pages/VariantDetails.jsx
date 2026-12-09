@@ -22,7 +22,7 @@ export default function VariantDetails(){
  const {id,index}=useParams(); const [car,setCar]=useState(null); const [loading,setLoading]=useState(true); const [selectedColor,setSelectedColor]=useState(0); const [reviews,setReviews]=useState([]); const [collapsedSpecs,setCollapsedSpecs]=useState({});
  useEffect(()=>{let live=true;base44.entities.Car.get(id).then(data=>{if(!live)return;setCar(data);base44.entities.Review.filter({car_name:data?.name},'-created_date',5).then(rows=>live&&setReviews(Array.isArray(rows)?rows:[])).catch(()=>{});}).catch(()=>live&&setCar(null)).finally(()=>live&&setLoading(false));return()=>{live=false}},[id]);
  if(loading)return <div className="p-16 text-center">Loading variant…</div>;
- const v=car?.variants?.[Number(index)]; if(!car||!v)return <div className="p-16 text-center">Variant not found. <Link to={'/car/'+id} className="text-sky-700">Back to car</Link></div>;
+ const v=car?.variants?.[Number(index)]; if(!car||!v||v.is_visible===false)return <div className="p-16 text-center">Variant not found. <Link to={'/car/'+id} className="text-sky-700">Back to car</Link></div>;
  const money=n=>Number(n)>0?'₹'+(Number(n)/100000).toFixed(2)+' Lakh':'Price on request';
  const basics=[['Fuel Type',v.fuel_type],['Transmission',v.transmission],['Mileage',v.mileage],['Engine',v.engine],['Power',v.power],['Torque',v.torque]];
  const colors=Array.isArray(v.colors)?v.colors:[];
