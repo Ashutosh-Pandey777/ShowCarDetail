@@ -1,55 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown, CarFront } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, Search, Upload, FileDown } from "lucide-react";
 import * as XLSX from "xlsx";
-import fronxSource from "@/data/fronx.json";
 
 const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const clone = value => JSON.parse(JSON.stringify(value || []));
 const emptyVariant = () => ({ name: "", price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", colors: [], specifications: [] });
 
-
-function buildFronxCar(existing = null) {
-  const existingGallery = Array.isArray(existing?.gallery) ? existing.gallery : String(existing?.gallery || "").split(",").map(x => x.trim()).filter(Boolean);
-  const variants = fronxSource.variants.map((sourceVariant, variantIndex) => ({
-    name: sourceVariant.name.replace(/^Fronx\s+/i, ""),
-    price: Number(String(sourceVariant.sourceListedPrice || "").replace(/[^0-9.]/g, "")) * 100000 || 0,
-    fuel_type: sourceVariant.fuelType || "Petrol",
-    transmission: sourceVariant.transmission || "",
-    mileage: sourceVariant.mileage || "",
-    engine: sourceVariant.engine || sourceVariant.engineCapacity || "",
-    power: sourceVariant.maxPower || "",
-    torque: sourceVariant.maxTorque || "",
-    colors: [...fronxSource.colours],
-    specifications: fronxSource.specificationSections.map(section => ({
-      section: section.name,
-      items: section.items.map(item => ({
-        label: String(item.name || "").replace(/\s*\(Know More\)/g, ""),
-        value: item.values?.[variantIndex] == null ? "" : String(item.values[variantIndex])
-      }))
-    }))
-  }));
-  return {
-    ...(existing || {}),
-    name: "Fronx",
-    brand: "Maruti Suzuki",
-    brand_slug: "maruti-suzuki",
-    condition: "New",
-    body_type: "SUV",
-    fuel_type: "Petrol",
-    transmission: "Manual",
-    price: variants[0]?.price || 0,
-    engine: variants[0]?.engine || "",
-    power: variants[0]?.power || "",
-    image_url: fronxSource.sourceImageUrls?.[0] || existing?.image_url || "",
-    gallery: [...new Set([...existingGallery, ...(fronxSource.sourceImageUrls || [])])],
-    colors: [...fronxSource.colours],
-    features: existing?.features || [],
-    variants,
-    description: "Maruti Suzuki Fronx. Variant and specification details imported from the supplied source data.",
-    brochure_url: fronxSource.brochure?.pdfUrl || ""
-  };
-}
 
 function downloadTemplate() {
   const workbook = XLSX.utils.book_new();
@@ -159,7 +116,6 @@ export default function CarSpecificationManager() {
   const [activeVariant, setActiveVariant] = useState(0);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [importingFronx, setImportingFronx] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -203,40 +159,14 @@ export default function CarSpecificationManager() {
     if (variants.some(v => !String(v.name || "").trim())) { setError("Har variant ka name required hai."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      await base44.entities.Car.update(selected.id, { variants });
-      setCars(current => current.map(car => car.id === selected.id ? { ...car, variants: clone(variants) } : car));
+      const variantsToSave = variants.map(variant => ({ ...variant, colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean) }));
+      await base44.entities.Car.update(selected.id, { variants: variantsToSave });
+      setVariants(variantsToSave);
+      setCars(current => current.map(car => car.id === selected.id ? { ...car, variants: clone(variantsToSave) } : car));
       setMessage("Car variants and specifications saved successfully.");
     } catch (e) { setError(e.message || "Unable to save variants."); }
     finally { setSaving(false); }
   };
-  const importFronxSource = async () => {
-    setImportingFronx(true); setError(""); setMessage("");
-    try {
-      const existing = (cars || []).find(car => normalize(car.brand) === normalize("Maruti Suzuki") && normalize(car.name) === normalize("Fronx"));
-      const data = buildFronxCar(existing);
-      delete data.id; delete data.created_date; delete data.updated_date;
-      let saved;
-      if (existing?.id) {
-        await base44.entities.Car.update(existing.id, data);
-        saved = { ...existing, ...data };
-      } else {
-        saved = await base44.entities.Car.create(data);
-      }
-      const rows = await base44.entities.Car.list("-created_date", 500);
-      const safe = (Array.isArray(rows) ? rows : []).filter(car => !car.model_name || normalize(car.name) === normalize(car.model_name));
-      setCars(safe);
-      const imported = safe.find(car => normalize(car.brand) === normalize("Maruti Suzuki") && normalize(car.name) === normalize("Fronx")) || saved;
-      if (imported?.id) {
-        setSelectedId(imported.id);
-        setVariants(clone(imported.variants));
-        setActiveVariant(0);
-      }
-      setMessage("Fronx source data Admin Dashboard ke Car Specifications mein import ho gaya. Save/edit ab yahin se manage karein.");
-    } catch (e) {
-      setError(e.message || "Fronx data import nahi ho saka.");
-    } finally { setImportingFronx(false); }
-  };
-
   const uploadExcel = async file => {
     if (!file || !selected) return;
     setUploading(true); setError(""); setMessage("");
@@ -251,7 +181,7 @@ export default function CarSpecificationManager() {
 
   if (!cars) return <Loader2 className="h-5 w-5 animate-spin" />;
   return <div className="space-y-5">
-    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Car Variants & Specifications</h2><p className="mt-1 text-sm text-muted-foreground">Pehle Cars tab mein main model add karein. Yahan us model ke variants aur har variant ki specifications manage karein.</p></div><button onClick={importFronxSource} disabled={importingFronx} className="btn-showcardetail flex items-center gap-2 px-4 py-2 text-xs">{importingFronx ? <Loader2 className="h-4 w-4 animate-spin"/> : <CarFront className="h-4 w-4"/>}{importingFronx ? "Importing Fronx..." : "Import Fronx Source Data"}</button></div>
+    <div><h2 className="text-xl font-semibold">Car Variants & Specifications</h2><p className="mt-1 text-sm text-muted-foreground">Pehle Cars tab mein main model add karein. Yahan us model ke variants aur har variant ki specifications manage karein.</p></div>
     {message && <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
     {error && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -283,7 +213,7 @@ export default function CarSpecificationManager() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {["name","price","fuel_type","transmission","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({name:"Variant Name",price:"Price (₹)",fuel_type:"Fuel Type",transmission:"Transmission",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={variants[activeVariant][field] ?? ""} onChange={e=>updateVariant(activeVariant,{[field]:e.target.value})} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
             </div>
-            <label className="block text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={(variants[activeVariant].colors || []).join(", ")} onChange={e=>updateVariant(activeVariant,{colors:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})} placeholder="Pearl Arctic White, Splendid Silver, Magma Grey" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+            <label className="block text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={(variants[activeVariant].colors || []).join(", ")} onChange={e=>updateVariant(activeVariant,{colors:e.target.value.split(",").map(x=>x.trim())})} placeholder="Pearl Arctic White, Splendid Silver, Magma Grey" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
             <div className="flex items-center justify-between"><h4 className="font-semibold">Variant Specifications</h4><button onClick={()=>addSection(activeVariant)} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Section</button></div>
             {(variants[activeVariant].specifications||[]).map((section,si)=><div key={si} className="rounded-lg border border-hairline">
               <div className="flex items-center gap-2 border-b border-hairline p-3"><input value={section.section||""} onChange={e=>updateSection(activeVariant,si,{section:e.target.value})} className="min-w-0 flex-1 bg-transparent text-sm font-semibold" placeholder="Section name"/><button onClick={()=>updateVariant(activeVariant,{specifications:variants[activeVariant].specifications.filter((_,i)=>i!==si)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div>
