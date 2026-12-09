@@ -11,7 +11,7 @@ function SectionTable({title,rows,chosen,highlight}){return <section id={'compar
 export default function VariantCompare(){
  const {id}=useParams();const [params]=useSearchParams();const [car,setCar]=useState(null);const [reviews,setReviews]=useState([]);const [loading,setLoading]=useState(true);const [hideCommon,setHideCommon]=useState(false);const [highlight,setHighlight]=useState(false);const [collapsed,setCollapsed]=useState({});
  useEffect(()=>{let live=true;base44.entities.Car.get(id).then(data=>{if(!live)return;setCar(data);base44.entities.Review.filter({car_name:data?.name},'-created_date',100).then(rows=>live&&setReviews(Array.isArray(rows)?rows:[])).catch(()=>{});}).catch(()=>live&&setCar(null)).finally(()=>live&&setLoading(false));return()=>{live=false}},[id]);
- const chosen=useMemo(()=>{const variants=car?.variants||[];return(params.get('variants')||'').split(',').map(Number).filter(i=>Number.isInteger(i)&&variants[i]).map(i=>({v:variants[i],i}))},[car,params]);
+ const chosen=useMemo(()=>{const variants=car?.variants||[];return(params.get('variants')||'').split(',').map(Number).filter(i=>Number.isInteger(i)&&variants[i]&&variants[i].is_visible!==false).map(i=>({v:variants[i],i}))},[car,params]);
  if(loading)return <div className="p-16 text-center">Loading comparison…</div>;
  if(!car)return <div className="p-16 text-center">Car not found</div>;
  if(chosen.length<2)return <div className="p-10 text-center">Select at least two variants. <Link className="text-sky-700" to={'/car/'+id}>Back to car</Link></div>;
