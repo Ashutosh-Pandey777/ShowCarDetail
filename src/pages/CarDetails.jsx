@@ -170,7 +170,7 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
     const mappedImage = Object.entries(images || {}).find(([key]) =>
       String(key).trim().toLowerCase().replace(/\\s+/g, " ") === normalizedName
     )?.[1];
-    const image = (typeof item === "object" && (item?.image_url || item?.image || item?.url)) || mappedImage || fallbackImage || "";
+    const image = (typeof item === "object" && (item?.image_url || item?.image || item?.url)) || mappedImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
     return { name, image, hex, index };
   }).filter(Boolean);
@@ -182,7 +182,7 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
     {entries.length ? <>
       <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="relative flex min-h-[280px] items-center justify-center bg-white p-5 sm:min-h-[390px] sm:p-8">
-          {active?.image ? <img key={active.image + selected} src={active.image} alt={title} className="max-h-[360px] w-full object-contain" onError={(e) => { if (fallbackImage && e.currentTarget.src !== fallbackImage) e.currentTarget.src = fallbackImage; else e.currentTarget.style.visibility = "hidden"; }} /> : <p className="text-sm text-slate-500">Add a vehicle image in Admin Dashboard to preview colours.</p>}
+          {active?.image ? <img key={active.image + selected} src={active.image} alt={title} className="max-h-[360px] w-full object-contain" onError={(e) => { if (fallbackImage && e.currentTarget.src !== fallbackImage) e.currentTarget.src = fallbackImage; else e.currentTarget.style.visibility = "hidden"; }} /> : <p className="max-w-md text-center text-sm text-slate-500">Is colour ki car image Admin Dashboard mein upload nahi hai. Har colour ke liye alag matching image upload karein.</p>}
         </div>
         <div className="bg-slate-50 px-4 py-6 sm:px-8">
           <div className="flex flex-wrap items-center justify-center gap-3">
