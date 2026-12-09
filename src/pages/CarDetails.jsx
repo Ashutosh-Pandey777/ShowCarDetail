@@ -166,7 +166,8 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
   const entries = colors.map((item, index) => {
     const name = typeof item === "string" ? item.trim() : String(item?.name || "").trim();
     if (!name) return null;
-    const image = (typeof item === "object" && item?.image_url) || images?.[name] || images?.[name.toLowerCase()] || colourImageFor(name) || fallbackImage || "";
+    const mappedImage = Object.entries(images || {}).find(([key]) => String(key).trim().toLowerCase() === name.toLowerCase())?.[1];
+    const image = (typeof item === "object" && (item?.image_url || item?.image || item?.url)) || mappedImage || fallbackImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
     return { name, image, hex, index };
   }).filter(Boolean);
@@ -179,7 +180,7 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
       <p className="mt-2 text-base text-slate-600">{title.replace(/ Colours$/, "")} is offered in {entries.length} colour{entries.length===1?"":"s"}, including {entries.map(x=>x.name).join(", ")}.</p>
       <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="relative flex min-h-[280px] items-center justify-center bg-white p-5 sm:min-h-[390px] sm:p-8">
-          {active?.image ? <img src={active.image} alt={title+" - "+active.name} className="max-h-[360px] w-full object-contain" /> : <p className="text-sm text-slate-500">Add a vehicle image in Admin Dashboard to preview colours.</p>}
+          {active?.image ? <img key={active.image} src={active.image} alt={title+" - "+active.name} className="max-h-[360px] w-full object-contain" onError={(e) => { if (fallbackImage && e.currentTarget.src !== fallbackImage) e.currentTarget.src = fallbackImage; else e.currentTarget.style.visibility = "hidden"; }} /> : <p className="text-sm text-slate-500">Add a vehicle image in Admin Dashboard to preview colours.</p>}
         </div>
         <div className="bg-slate-50 px-4 py-6 text-center sm:px-8">
           <div className="flex flex-wrap items-center justify-center gap-3">
