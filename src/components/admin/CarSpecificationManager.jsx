@@ -8,31 +8,6 @@ const clone = value => JSON.parse(JSON.stringify(value || []));
 const emptyVariant = () => ({ name: "", is_visible: true, price: "", fuel_type: "", transmission: "", mileage: "", engine: "", power: "", torque: "", colors: [], specifications: [] });
 
 
-
-const trimVariantName = item => {
-  let name = String(item?.name || "Variant").trim();
-  [item?.fuel_type, item?.transmission].filter(Boolean).forEach(token => {
-    const suffix = String(token).trim();
-    if (suffix && name.toLowerCase().endsWith(suffix.toLowerCase())) name = name.slice(0, -suffix.length).trim();
-  });
-  return name.replace(/\\s+(petrol|diesel|cng|electric|hybrid|manual|automatic|amt|cvt|dct|at|mt)$/i, "").trim() || String(item?.name || "Variant");
-};
-const buildMainVariants = (car) => {
-  if (Array.isArray(car?.main_variants)) return clone(car.main_variants).map(group => ({...group, subvariants: Array.isArray(group.subvariants) ? group.subvariants : []}));
-  const groups = new Map();
-  (Array.isArray(car?.variants) ? car.variants : []).forEach((variant, index) => {
-    const name = trimVariantName(variant);
-    if (!groups.has(name)) groups.set(name, {name, is_visible: true, subvariants: []});
-    groups.get(name).subvariants.push({...variant, _legacy_index:index});
-  });
-  return [...groups.values()];
-};
-const flattenMainVariants = groups => groups.flatMap(group => (group.subvariants || []).map(sub => ({
-  ...sub,
-  name: String(group.name || "").trim(),
-  is_visible: group.is_visible !== false && sub.is_visible !== false
-})));
-
 function downloadTemplate() {
   const workbook = XLSX.utils.book_new();
   const variants = [
@@ -256,9 +231,6 @@ export default function CarSpecificationManager() {
   const [cars, setCars] = useState(null);
   const [selectedId, setSelectedId] = useState("");
   const [variants, setVariants] = useState([]);
-  const [mainVariants, setMainVariants] = useState([]);
-  const [activeMainVariant, setActiveMainVariant] = useState(0);
-  const [activeSubvariant, setActiveSubvariant] = useState(0);
   const [modelSpecifications, setModelSpecifications] = useState([]);
   const [modelData, setModelData] = useState({});
   const [search, setSearch] = useState("");
@@ -279,7 +251,6 @@ export default function CarSpecificationManager() {
     if (!selectedId && safe.length) {
       setSelectedId(safe[0].id);
       setVariants(clone(safe[0].variants));
-      setMainVariants(buildMainVariants(safe[0]));
       setModelSpecifications(clone(safe[0].model_specifications));
       setModelData({ price: safe[0].price ?? "", max_price: safe[0].max_price ?? "", price_range_label: safe[0].price_range_label || "" });
     }
@@ -295,7 +266,6 @@ export default function CarSpecificationManager() {
   const chooseCar = car => {
     setSelectedId(car.id);
     setVariants(clone(car.variants));
-    setMainVariants(buildMainVariants(car));
     setModelSpecifications(clone(car.model_specifications));
     setModelData({ price: car.price ?? "", max_price: car.max_price ?? "", price_range_label: car.price_range_label || "" });
     setActiveVariant(0);
@@ -312,14 +282,13 @@ export default function CarSpecificationManager() {
   const addItem = (vi, si) => updateSection(vi, si, { items: [...(variants[vi]?.specifications?.[si]?.items || []), { label: "", value: "" }] });
   const save = async () => {
     if (!selected) return;
-    if (mainVariants.some(group => !String(group.name || "").trim() || (group.subvariants||[]).some(sub => !String(sub.fuel_type||"").trim() && !String(sub.transmission||"").trim()))) { setError("Har main variant ka name aur har subvariant ka fuel ya transmission required hai."); return; }
+    if (variants.some(v => !String(v.name || "").trim())) { setError("Har variant ka name required hai."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      const variantsToSave = flattenMainVariants(mainVariants).map(variant => ({ ...variant, colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean) }));
+      const variantsToSave = variants.map(variant => ({ ...variant, colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean) }));
       await base44.entities.Car.update(selected.id, {
         ...modelData,
         variants: variantsToSave,
-        main_variants: mainVariants,
         model_specifications: modelSpecifications,
         price: Number(modelData.price) || 0,
         max_price: Number(modelData.max_price) || 0,
@@ -327,7 +296,7 @@ export default function CarSpecificationManager() {
       });
       setVariants(variantsToSave);
       setCars(current => current.map(car => car.id === selected.id ? {
-        ...car, ...modelData, variants: clone(variantsToSave), main_variants: clone(mainVariants), model_specifications: clone(modelSpecifications),
+        ...car, ...modelData, variants: clone(variantsToSave), model_specifications: clone(modelSpecifications),
         price: Number(modelData.price) || 0, max_price: Number(modelData.max_price) || 0,
         price_range_label: modelData.price_range_label || ""
       } : car));
@@ -341,7 +310,6 @@ export default function CarSpecificationManager() {
     try {
       const parsed = await parseWorkbook(file, variants, selected.name);
       setVariants(parsed.variants);
-      setMainVariants(buildMainVariants({variants: parsed.variants}));
       setModelSpecifications(parsed.modelSpecifications);
       setModelData(parsed.modelData);
       setActiveVariant(0);
@@ -361,7 +329,7 @@ export default function CarSpecificationManager() {
         <div className="max-h-[620px] space-y-1 overflow-y-auto">
           {filtered.map(car=><button key={car.id} onClick={()=>chooseCar(car)} className={`flex w-full items-center gap-3 rounded-lg p-2 text-left ${selectedId===car.id?"bg-primary/10 text-primary":"hover:bg-secondary"}`}>
             <img src={car.image_url || car.gallery?.[0] || ""} alt="" className="h-12 w-16 rounded object-cover"/>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{car.name}</span><span className="block truncate text-xs text-muted-foreground">{car.brand} · {(car.main_variants||buildMainVariants(car)).length} main variants</span></span>
+            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{car.name}</span><span className="block truncate text-xs text-muted-foreground">{car.brand} · {(car.variants||[]).length} variants</span></span>
           </button>)}
           {!filtered.length && <p className="p-4 text-center text-sm text-muted-foreground">No car models found. Add a main car in Cars tab first.</p>}
         </div>
@@ -370,7 +338,7 @@ export default function CarSpecificationManager() {
         {selected ? <>
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline bg-card p-4">
             <img src={selected.image_url || selected.gallery?.[0] || ""} alt={selected.name} className="h-20 w-28 rounded-lg object-cover"/>
-            <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-wider text-primary">{selected.brand}</p><h3 className="text-lg font-bold">{selected.name}</h3><p className="text-xs text-muted-foreground">{mainVariants.length} main variants · {flattenMainVariants(mainVariants).length} subvariants</p></div>
+            <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-wider text-primary">{selected.brand}</p><h3 className="text-lg font-bold">{selected.name}</h3><p className="text-xs text-muted-foreground">{variants.length} variants</p></div>
             <button onClick={downloadTemplate} className="btn-ghost flex items-center gap-2 px-3 py-2 text-xs"><FileDown className="h-4 w-4"/> Download Excel Format</button>
             <label className="btn-ghost flex cursor-pointer items-center gap-2 px-3 py-2 text-xs"><Upload className="h-4 w-4"/>{uploading?"Reading Excel...":"Upload Excel"}<input type="file" accept=".xlsx,.xls" className="hidden" disabled={uploading} onChange={e=>{uploadExcel(e.target.files?.[0]);e.target.value="";}}/></label>
             <button onClick={addVariant} className="btn-ghost flex items-center gap-1 px-3 py-2 text-xs"><Plus className="h-4 w-4"/> Add Variant</button>
@@ -392,37 +360,22 @@ export default function CarSpecificationManager() {
               </div>)}
             </div>
           </div>}
-          <section className="space-y-4 rounded-xl border border-hairline bg-card p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><h4 className="font-semibold">Main Variants & Subvariants</h4><p className="text-xs text-muted-foreground">Frontend par main variant ka naam dikhega; pencil popup mein uske subvariants.</p></div>
-              <button type="button" onClick={()=>{setMainVariants(current=>[...current,{name:"",is_visible:true,subvariants:[]}]);setActiveMainVariant(mainVariants.length);setActiveSubvariant(0);}} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Main Variant</button>
+          <div className="flex flex-wrap gap-2 border-b border-hairline pb-3">
+            {variants.map((variant,index)=><div key={index} className={`flex items-center gap-1 rounded-lg border px-2 py-1 ${activeVariant===index?"border-primary bg-primary/10 text-primary":"border-hairline text-muted-foreground"}`}><button type="button" onClick={()=>setActiveVariant(index)} className={`px-2 py-1 text-sm ${variant.is_visible===false?"line-through opacity-60":""}`}>{variant.name || "New Variant"}</button><button type="button" title={variant.is_visible===false?"Show variant on website":"Hide variant from website"} aria-label={variant.is_visible===false?"Show variant":"Hide variant"} onClick={()=>toggleVariantVisibility(index)} className="rounded p-1 hover:bg-secondary">{variant.is_visible===false?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></div>)}
+          </div>
+          {variants[activeVariant] && <div className="space-y-4 rounded-xl border border-hairline bg-card p-4">
+            <div className="flex items-center justify-between"><h4 className="font-semibold">{variants[activeVariant].name || "Variant Details"}</h4><button onClick={()=>removeVariant(activeVariant)} className="text-xs text-red-500"><Trash2 className="mr-1 inline h-4 w-4"/>Remove Variant</button></div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {["name","price","fuel_type","transmission","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({name:"Variant Name",price:"Price (₹)",fuel_type:"Fuel Type",transmission:"Transmission",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={variants[activeVariant][field] ?? ""} onChange={e=>updateVariant(activeVariant,{[field]:e.target.value})} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
             </div>
-            <div className="flex flex-wrap gap-2 border-b border-hairline pb-3">
-              {mainVariants.map((group,index)=><button type="button" key={index} onClick={()=>{setActiveMainVariant(index);setActiveSubvariant(0);}} className={"rounded-lg border px-3 py-2 text-sm "+(activeMainVariant===index?"border-primary bg-primary/10 text-primary":"border-hairline")}>{group.name||"New Main Variant"} ({(group.subvariants||[]).length})</button>)}
-            </div>
-            {mainVariants[activeMainVariant] && <div className="space-y-4">
-              <div className="flex flex-wrap items-end gap-3">
-                <label className="min-w-[220px] flex-1 text-xs text-muted-foreground">Main Variant Name<input value={mainVariants[activeMainVariant].name||""} onChange={e=>setMainVariants(current=>current.map((g,i)=>i===activeMainVariant?{...g,name:e.target.value}:g))} placeholder="e.g. VXi Opt" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
-                <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={mainVariants[activeMainVariant].is_visible!==false} onChange={e=>setMainVariants(current=>current.map((g,i)=>i===activeMainVariant?{...g,is_visible:e.target.checked}:g))}/>Show on website</label>
-                <button type="button" onClick={()=>{setMainVariants(current=>current.filter((_,i)=>i!==activeMainVariant));setActiveMainVariant(0);}} className="pb-2 text-xs text-red-600"><Trash2 className="mr-1 inline h-4 w-4"/>Remove Main Variant</button>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h5 className="font-semibold">Subvariants</h5>
-                <button type="button" onClick={()=>{setMainVariants(current=>current.map((g,i)=>i===activeMainVariant?{...g,subvariants:[...(g.subvariants||[]),{name:g.name||"",is_visible:true,price:"",fuel_type:"",transmission:"",mileage:"",engine:"",power:"",torque:"",colors:[],specifications:[]}]}:g));setActiveSubvariant((mainVariants[activeMainVariant].subvariants||[]).length);}} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Subvariant</button>
-              </div>
-              {(mainVariants[activeMainVariant].subvariants||[]).map((sub,index)=><button type="button" key={index} onClick={()=>setActiveSubvariant(index)} className={"mr-2 rounded-lg border px-3 py-2 text-xs "+(activeSubvariant===index?"border-primary bg-primary/10 text-primary":"border-hairline")}>{sub.fuel_type||"Fuel"} | {sub.transmission||"Transmission"}</button>)}
-              {mainVariants[activeMainVariant].subvariants?.[activeSubvariant] && <div className="space-y-3 rounded-lg border border-hairline p-3">
-                <div className="flex items-center justify-between"><b className="text-sm">Subvariant Details</b><button type="button" onClick={()=>{setMainVariants(current=>current.map((g,i)=>i===activeMainVariant?{...g,subvariants:g.subvariants.filter((_,j)=>j!==activeSubvariant)}:g));setActiveSubvariant(0);}} className="text-xs text-red-600"><Trash2 className="mr-1 inline h-4 w-4"/>Remove Subvariant</button></div>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {["fuel_type","transmission","price","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({fuel_type:"Fuel Type",transmission:"Transmission",price:"Price (₹)",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={mainVariants[activeMainVariant].subvariants[activeSubvariant][field]??""} onChange={e=>setMainVariants(current=>current.map((g,i)=>i!==activeMainVariant?g:{...g,subvariants:g.subvariants.map((s,j)=>j!==activeSubvariant?s:{...s,[field]:e.target.value})}))} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
-                </div>
-                <label className="block text-xs text-muted-foreground">Colours (comma-separated)<input value={(mainVariants[activeMainVariant].subvariants[activeSubvariant].colors||[]).join(", ")} onChange={e=>setMainVariants(current=>current.map((g,i)=>i!==activeMainVariant?g:{...g,subvariants:g.subvariants.map((s,j)=>j!==activeSubvariant?s:{...s,colors:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})}))} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
-                <label className="block text-xs text-muted-foreground">Specifications (JSON: section/items)<textarea rows={7} defaultValue={JSON.stringify(mainVariants[activeMainVariant].subvariants[activeSubvariant].specifications||[],null,2)} onBlur={e=>{try{const specs=JSON.parse(e.target.value);if(!Array.isArray(specs))throw new Error("Specifications must be an array");setMainVariants(current=>current.map((g,i)=>i!==activeMainVariant?g:{...g,subvariants:g.subvariants.map((s,j)=>j!==activeSubvariant?s:{...s,specifications:specs})}));}catch{setError("Specifications JSON invalid hai. Save se pehle valid JSON enter karein.");}}} className="mt-1 w-full border border-hairline bg-background px-3 py-2 font-mono text-xs"/></label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mainVariants[activeMainVariant].subvariants[activeSubvariant].is_visible!==false} onChange={e=>setMainVariants(current=>current.map((g,i)=>i!==activeMainVariant?g:{...g,subvariants:g.subvariants.map((s,j)=>j!==activeSubvariant?s:{...s,is_visible:e.target.checked})}))}/>Show this subvariant on website</label>
-              </div>}
-            </div>}
-            {!mainVariants.length && <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">No main variants. Click Add Main Variant.</p>}
-          </section>
+            <label className="block text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={(variants[activeVariant].colors || []).join(", ")} onChange={e=>updateVariant(activeVariant,{colors:e.target.value.split(",").map(x=>x.trim())})} placeholder="Pearl Arctic White, Splendid Silver, Magma Grey" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+            <div className="flex items-center justify-between"><h4 className="font-semibold">Variant Specifications</h4><button onClick={()=>addSection(activeVariant)} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Section</button></div>
+            {(variants[activeVariant].specifications||[]).map((section,si)=><div key={si} className="rounded-lg border border-hairline">
+              <div className="flex items-center gap-2 border-b border-hairline p-3"><input value={section.section||""} onChange={e=>updateSection(activeVariant,si,{section:e.target.value})} className="min-w-0 flex-1 bg-transparent text-sm font-semibold" placeholder="Section name"/><button onClick={()=>updateVariant(activeVariant,{specifications:variants[activeVariant].specifications.filter((_,i)=>i!==si)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div>
+              {(section.items||[]).map((item,ii)=><div key={ii} className="grid gap-2 border-b border-hairline p-3 sm:grid-cols-2"><input value={item.label||""} onChange={e=>updateItem(activeVariant,si,ii,{label:e.target.value})} placeholder="Specification" className="border border-hairline bg-background px-3 py-2 text-sm"/><div className="flex gap-2"><input value={item.value??""} onChange={e=>updateItem(activeVariant,si,ii,{value:e.target.value})} placeholder="Value" className="min-w-0 flex-1 border border-hairline bg-background px-3 py-2 text-sm"/><button onClick={()=>updateSection(activeVariant,si,{items:section.items.filter((_,i)=>i!==ii)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div></div>)}
+              <button onClick={()=>addItem(activeVariant,si)} className="p-3 text-xs text-primary"><Plus className="mr-1 inline h-3 w-3"/>Add Specification</button>
+            </div>)}
+          </div>}
           {!variants.length && <div className="rounded-xl border border-dashed border-hairline p-10 text-center"><CarFront className="mx-auto mb-2 h-8 w-8 text-muted-foreground"/><p className="text-sm text-muted-foreground">No variants yet. Upload an Excel file or add the first variant.</p></div>}
         </> : <p className="rounded-xl border border-dashed border-hairline p-10 text-center text-sm text-muted-foreground">Select a car model to manage variants.</p>}
       </div>
