@@ -128,8 +128,15 @@ function parseWorkbook(file, existingVariants = [], selectedCarName = "") {
             if (String(featureRow[0] || "").trim()) category = String(featureRow[0]).trim();
             continue;
           }
-          const matchedColumn = featureColumns.find(item => normalize(item.header) === normalize(name) ||
-            (normalize(item.header) === "vxio" && normalize(name) === "vxiopt"));
+          const normalizedVariant = normalize(name);
+          const matchedColumn = featureColumns
+            .filter(item => {
+              const normalizedHeader = normalize(item.header);
+              return normalizedVariant === normalizedHeader ||
+                normalizedVariant.startsWith(normalizedHeader) ||
+                (normalizedHeader === "vxio" && normalizedVariant.startsWith("vxiopt"));
+            })
+            .sort((a, b) => normalize(b.header).length - normalize(a.header).length)[0];
           if (!matchedColumn) continue;
           const featureValue = String(featureRow[matchedColumn.index] ?? "").trim();
           if (!featureValue) continue; // Blank means unspecified in the source, not "No".
@@ -280,6 +287,7 @@ export default function CarSpecificationManager() {
     try {
       const variantsToSave = variants.map(variant => ({ ...variant, colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean) }));
       await base44.entities.Car.update(selected.id, {
+        ...modelData,
         variants: variantsToSave,
         model_specifications: modelSpecifications,
         price: Number(modelData.price) || 0,
@@ -288,7 +296,7 @@ export default function CarSpecificationManager() {
       });
       setVariants(variantsToSave);
       setCars(current => current.map(car => car.id === selected.id ? {
-        ...car, variants: clone(variantsToSave), model_specifications: clone(modelSpecifications),
+        ...car, ...modelData, variants: clone(variantsToSave), model_specifications: clone(modelSpecifications),
         price: Number(modelData.price) || 0, max_price: Number(modelData.max_price) || 0,
         price_range_label: modelData.price_range_label || ""
       } : car));
