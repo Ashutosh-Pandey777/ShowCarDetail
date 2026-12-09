@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
-import {ArrowLeft,ChevronDown,ChevronUp,ChevronRight,Pencil,Search,X} from 'lucide-react';
+import {ArrowLeft,ChevronDown,ChevronUp,ChevronRight,Pencil,X} from 'lucide-react';
 import {base44} from '@/api/base44Client';
 import CarPhoto from '@/components/CarPhoto';
 
@@ -20,7 +20,7 @@ const colourImageFor = (name) => BREZZA_COLOUR_IMAGES[String(name || "").trim()]
 
 export default function VariantDetails(){
  const {id,index}=useParams(); const [car,setCar]=useState(null); const [loading,setLoading]=useState(true); const [selectedColor,setSelectedColor]=useState(0); const [reviews,setReviews]=useState([]); const [collapsedSpecs,setCollapsedSpecs]=useState({});
- const [variantPicker,setVariantPicker]=useState(false),[fuelFilter,setFuelFilter]=useState('All'),[transFilter,setTransFilter]=useState('All'),[variantSearch,setVariantSearch]=useState(''),[expandedGroups,setExpandedGroups]=useState({});
+ const [variantPicker,setVariantPicker]=useState(false),[fuelFilter,setFuelFilter]=useState('All'),[transFilter,setTransFilter]=useState('All'),[expandedGroups,setExpandedGroups]=useState({});
  useEffect(()=>{let live=true;base44.entities.Car.get(id).then(data=>{if(!live)return;setCar(data);base44.entities.Review.filter({car_name:data?.name},'-created_date',5).then(rows=>live&&setReviews(Array.isArray(rows)?rows:[])).catch(()=>{});}).catch(()=>live&&setCar(null)).finally(()=>live&&setLoading(false));return()=>{live=false}},[id]);
  if(loading)return <div className="p-16 text-center">Loading variant…</div>;
  const allVariants=Array.isArray(car?.variants)?car.variants:[];
