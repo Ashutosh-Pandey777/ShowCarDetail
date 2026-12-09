@@ -26,9 +26,76 @@ function downloadTemplate() {
   XLSX.writeFile(workbook, "VahanHub-Car-Variants-Template.xlsx");
 }
 
-function parseWorkbook(file, existingVariants = []) {
+function parseWorkbook(file, existingVariants = [], selectedCarName = "") {
   return file.arrayBuffer().then(buffer => {
     const workbook = XLSX.read(buffer, { type: "array" });
+
+    // Restore only Swift VXi Opt from the Maruti Arena workbook.
+    // This path merges one variant and preserves every other existing Swift variant.
+    if (workbook.Sheets["Swift Variants"] && workbook.Sheets["Swift Features"]) {
+      if (normalize(selectedCarName) !== "swift") {
+        throw new Error("Maruti Arena workbook ka Swift VXi Opt data add karne ke liye pehle Swift model select karein.");
+      }
+      const variantRows = XLSX.utils.sheet_to_json(workbook.Sheets["Swift Variants"], { header: 1, defval: "" });
+      const headerIndex = variantRows.findIndex(row => row.some(cell => normalize(cell) === "variant"));
+      if (headerIndex < 0) throw new Error("Swift Variants sheet mein Variant header nahi mila.");
+      const headers = variantRows[headerIndex].map(value => String(value || "").trim());
+      const row = variantRows.slice(headerIndex + 1).find(values =>
+        normalize(values[headers.findIndex(h => normalize(h) === "variant")]) === "vxiopt"
+      );
+      if (!row) throw new Error("Swift Variants sheet mein VXi Opt variant nahi mila.");
+      const get = name => row[headers.findIndex(h => normalize(h) === normalize(name))] ?? "";
+      const priceLakh = Number(get("On-road price, New Delhi (Rs lakh)"));
+      const restored = {
+        name: "VXi Opt",
+        is_visible: true,
+        price: Number.isFinite(priceLakh) ? Math.round(priceLakh * 100000) : 0,
+        fuel_type: String(get("Fuel") || ""),
+        transmission: String(get("Transmission") || ""),
+        mileage: String(get("Mileage (ARAI)") || ""),
+        engine: String(get("Engine") || ""),
+        power: String(get("Power") || ""),
+        torque: "",
+        colors: [],
+        specifications: []
+      };
+      const addSpec = (sectionName, label, value) => {
+        let section = restored.specifications.find(item => item.section === sectionName);
+        if (!section) {
+          section = { section: sectionName, items: [] };
+          restored.specifications.push(section);
+        }
+        section.items.push({ label, value: String(value ?? "") });
+      };
+      addSpec("Engine & Transmission", "Engine", restored.engine);
+      addSpec("Engine & Transmission", "Max Power", restored.power);
+      addSpec("Engine & Transmission", "Mileage (ARAI)", restored.mileage);
+      addSpec("Price", "On-road Price (New Delhi)", "₹" + (priceLakh || 0).toFixed(2) + " lakh");
+
+      const featureRows = XLSX.utils.sheet_to_json(workbook.Sheets["Swift Features"], { header: 1, defval: "" });
+      const featureHeaderIndex = featureRows.findIndex(values =>
+        normalize(values[0]) === "category" && normalize(values[1]) === "feature"
+      );
+      if (featureHeaderIndex >= 0) {
+        const featureHeaders = featureRows[featureHeaderIndex].map(value => String(value || "").trim());
+        const vxiOptIndex = featureHeaders.findIndex(value => normalize(value) === "vxi(o)");
+        if (vxiOptIndex >= 0) {
+          let category = "General";
+          for (const values of featureRows.slice(featureHeaderIndex + 1)) {
+            const label = String(values[1] || "").trim();
+            if (!label) {
+              if (String(values[0] || "").trim()) category = String(values[0]).trim();
+              continue;
+            }
+            const value = String(values[vxiOptIndex] ?? "").trim();
+            if (value) addSpec(category, label, value);
+          }
+        }
+      }
+      const merged = existingVariants.filter(item => normalize(item.name) !== "vxiopt");
+      merged.push(restored);
+      return merged;
+    }
     const variantSheet = workbook.Sheets.Variants || workbook.Sheets[workbook.SheetNames[0]];
     const specSheet = workbook.Sheets.Specifications;
     if (!variantSheet) throw new Error("Excel file mein Variants sheet nahi mili. Template download karke use karein.");
@@ -172,7 +239,7 @@ export default function CarSpecificationManager() {
     if (!file || !selected) return;
     setUploading(true); setError(""); setMessage("");
     try {
-      const parsed = await parseWorkbook(file, variants);
+      const parsed = await parseWorkbook(file, variants, selected.name);
       setVariants(parsed);
       setActiveVariant(0);
       setMessage(parsed.length + " variants Excel se load ho gaye. Save button dabakar car model mein save karein.");
