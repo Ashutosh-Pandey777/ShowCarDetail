@@ -29,7 +29,7 @@ export default function Browse() {
   const set = (key, val) => setFilters(f => ({ ...f, [key]: val }));
   const clearFilters = () => setFilters({condition:'',body:'',fuel:'',transmission:'',seats:'',budget:'',q:''});
   const filtered = cars.filter(c => {
-    const condition = String(c.condition || '').toLowerCase();
+    const condition = String(c.condition || c.listing_type || c.type || '').trim().toLowerCase();
     if (filters.condition && condition !== filters.condition.toLowerCase()) return false;
     if (filters.body) { const actual=String(c.body_type||'').toLowerCase().replace(/[^a-z0-9]/g,''); const wanted=filters.body.toLowerCase().replace(/[^a-z0-9]/g,''); const match=actual===wanted||(wanted==='suv'&&actual.includes('suv'))||(wanted==='muv'&&['muv','mpv','minivan'].includes(actual))||(wanted==='sedanothers'&&!actual.includes('suv')&&!actual.includes('hatch'))||(wanted==='compactsuv'&&actual.includes('compact')&&actual.includes('suv')); if(!match)return false; }
     if (filters.fuel && String(c.fuel_type||'').toLowerCase() !== filters.fuel.toLowerCase()) return false;
