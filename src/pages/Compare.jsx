@@ -7,7 +7,8 @@ import CarPhoto from '@/components/CarPhoto';
 export default function Compare(){
  const [cars,setCars]=useState([]),[selected,setSelected]=useState([]),[picker,setPicker]=useState(false),[slot,setSlot]=useState(0),[query,setQuery]=useState(''),[loading,setLoading]=useState(true);
  useEffect(()=>{base44.entities.Car.list('-created_date',500).then(setCars).catch(()=>setCars([])).finally(()=>setLoading(false));},[]);
- const pool=useMemo(()=>cars.filter(c=>!selected.some(s=>s.id===c.id)&&((c.name||'')+' '+(c.brand||'')).toLowerCase().includes(query.toLowerCase())),[cars,selected,query]);
+ const compareCondition=String(selected[0]?.condition||selected[0]?.listing_type||'New').trim().toLowerCase();
+ const pool=useMemo(()=>cars.filter(c=>String(c.condition||c.listing_type||'').trim().toLowerCase()===compareCondition&&!selected.some(s=>s.id===c.id)&&((c.name||'')+' '+(c.brand||'')).toLowerCase().includes(query.toLowerCase())),[cars,selected,query,compareCondition]);
  const openPicker=i=>{setSlot(i);setQuery('');setPicker(true);};
  const add=c=>{setSelected(prev=>{const next=[...prev];next[slot]=c;return next.filter(Boolean).slice(0,2);});setPicker(false);};
  const remove=id=>setSelected(prev=>prev.filter(c=>c.id!==id));
