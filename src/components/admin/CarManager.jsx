@@ -8,7 +8,7 @@ const EMPTY = {
   transmission: "Manual", price: "", max_price: "", on_road_price: "", mileage: "", engine: "",
   power: "", torque: "", seating: "", boot_space: "", safety_rating: "",
   launch_year: "", range_km: "", image_url: "", gallery: "", city: "", description: "",
-  colors: "", features: "", tags: "", is_popular: false,
+  colors: "", color_images: {}, features: "", tags: "", is_popular: false,
 };
 
 
@@ -35,6 +35,7 @@ export default function CarManager() {
   const [saving, setSaving] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [galleryFiles, setGalleryFiles] = useState([]);
+  const [colorImageFiles, setColorImageFiles] = useState({});
   const [formError, setFormError] = useState("");
 
   const load = async () => {
@@ -69,7 +70,13 @@ export default function CarManager() {
       // gallery photo as the vehicle's primary card image.
       if (!imageUrl && galleryUrls.length) imageUrl = galleryUrls[0];
       const { model_name, ...vehicleFields } = editing;
-      const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls,
+      const colorImages = { ...(editing.color_images || editing.colorImages || {}) };
+      for (const [colorName, file] of Object.entries(colorImageFiles)) {
+        if (!file) continue;
+        const uploaded = await base44.integrations.Core.UploadFile({ file });
+        colorImages[colorName] = uploaded.file_url;
+      }
+      const data = { ...vehicleFields, image_url: imageUrl, gallery: galleryUrls, color_images: colorImages,
         price: minPrice,
         max_price: maxPrice,
         condition: editing.condition || "",
@@ -87,6 +94,7 @@ export default function CarManager() {
       setEditing(null);
       setImageFile(null);
       setGalleryFiles([]);
+      setColorImageFiles({});
       await load();
     } catch (err) {
       setFormError(err.message || "Unable to save vehicle. Please try again.");
@@ -105,7 +113,7 @@ export default function CarManager() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-xl font-semibold">Vehicles ({items.length})</h2>
-        <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...EMPTY }); }} className="btn-showcardetail py-2 px-4 text-xs">
+        <button onClick={() => { setImageFile(null); setGalleryFiles([]); setColorImageFiles({}); setFormError(""); setEditing({ ...EMPTY }); }} className="btn-showcardetail py-2 px-4 text-xs">
           <Plus className="w-4 h-4" /> Add Car Model
         </button>
       </div>
@@ -135,7 +143,7 @@ export default function CarManager() {
                 <td className="px-4 py-3 text-right font-mono-data">{formatPriceRange(c.price, c.max_price)}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setFormError(""); setEditing({ ...c, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setColorImageFiles({}); setFormError(""); setEditing({ ...c, color_images: c.color_images || c.colorImages || {}, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
                     <button onClick={() => remove(c.id)} className="p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </td>
@@ -180,6 +188,13 @@ export default function CarManager() {
               <Field label="Upload gallery images"><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => setGalleryFiles(Array.from(e.target.files || []))} className="w-full text-sm file:mr-3 file:px-3 file:py-2 file:border file:border-hairline file:bg-secondary file:text-foreground" />{galleryFiles.length > 0 && <span className="text-xs text-muted-foreground">{galleryFiles.length} image(s) selected</span>}</Field>
             </div>
             <Field label="Colors (comma-separated)"><TextInput value={editing.colors} onChange={(e) => setEditing({ ...editing, colors: e.target.value })} /></Field>
+            {toList(editing.colors).length > 0 && <div className="space-y-3 rounded-lg border border-hairline p-4">
+              <div><p className="text-sm font-semibold">Colour-wise car images</p><p className="text-xs text-muted-foreground">Har colour ke liye usi model ki matching car image upload karein. Selected image website par us colour ke swatch par click karne se dikhegi.</p></div>
+              {toList(editing.colors).map((color) => <div key={color} className="grid gap-2 sm:grid-cols-[1fr_1fr] sm:items-center">
+                <div><p className="text-sm font-medium">{color}</p>{(colorImageFiles[color] || editing.color_images?.[color]) && <p className="text-xs text-emerald-700">{colorImageFiles[color]?.name || "Image already uploaded"}</p>}</div>
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => setColorImageFiles(current => ({ ...current, [color]: e.target.files?.[0] || null }))} className="w-full text-xs file:mr-2 file:px-2 file:py-1.5 file:border file:border-hairline file:bg-secondary file:text-foreground" />
+              </div>)}
+            </div>}
             <Field label="Features (comma-separated)"><TextInput value={editing.features} onChange={(e) => setEditing({ ...editing, features: e.target.value })} /></Field>
             <Field label="Tags (comma-separated)"><TextInput value={editing.tags} onChange={(e) => setEditing({ ...editing, tags: e.target.value })} /></Field>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(editing.is_popular)} onChange={(e) => setEditing({ ...editing, is_popular: e.target.checked })} /> Feature this vehicle in Popular New Cars (when condition is New)</label>
