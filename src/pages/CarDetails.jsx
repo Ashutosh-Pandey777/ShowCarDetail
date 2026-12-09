@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import CarPhoto from '@/components/CarPhoto';
-import { Fuel, Gauge, Cog, Users, Zap, Shield, Ruler, Heart, Share2, Download, GitCompare, ChevronRight, Star, Check, MapPin } from 'lucide-react';
+import { Fuel, Gauge, Cog, Users, Zap, Shield, Ruler, Heart, Share2, Download, GitCompare, ChevronRight, Star, Check, MapPin, Pencil } from 'lucide-react';
 import CarCard from '@/components/CarCard';
 import EMICalculator from '@/components/EMICalculator';
 import RateReviewFlow from '@/components/RateReviewFlow';
@@ -41,7 +41,7 @@ export default function CarDetails() {
   const navigate = useNavigate();
   const [car,setCar]=useState(null),[similar,setSimilar]=useState([]),[reviews,setReviews]=useState([]),[loading,setLoading]=useState(true);
   const [activeImg,setActiveImg]=useState(0),[activeTab,setActiveTab]=useState('Overview'),[fuelFilter,setFuelFilter]=useState('All'),[transFilter,setTransFilter]=useState('All');
-  const [selectedVariants,setSelectedVariants]=useState([]),[hideCommon,setHideCommon]=useState(false),[highlightDiff,setHighlightDiff]=useState(false),[selectedColor,setSelectedColor]=useState(null),[rateReviewOpen,setRateReviewOpen]=useState(false);
+  const [selectedVariants,setSelectedVariants]=useState([]),[hideCommon,setHideCommon]=useState(false),[highlightDiff,setHighlightDiff]=useState(false),[selectedColor,setSelectedColor]=useState(null),[rateReviewOpen,setRateReviewOpen]=useState(false),[variantPopup,setVariantPopup]=useState("");
   useEffect(()=>{let live=true;setLoading(true);base44.entities.Car.get(id).then(c=>{if(!live)return;setCar(c);setActiveImg(0);setSelectedVariants([]);setSelectedColor(null);if(c?.brand)base44.entities.Car.filter({brand:c.brand},'-created_date',8).then(rows=>live&&setSimilar(rows.filter(x=>x.id!==c.id).slice(0,4))).catch(()=>{});base44.entities.Review.filter({car_name:c?.name},'-created_date',100).then(rows=>live&&setReviews(rows)).catch(()=>{});}).catch(()=>live&&setCar(null)).finally(()=>live&&setLoading(false));return()=>{live=false}},[id]);
   if(loading)return <div className="min-h-[60vh] grid place-items-center"><div className="h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-red-600"/></div>;
   if(!car)return <div className="min-h-[60vh] grid place-items-center text-slate-600">Vehicle not found. <Link className="ml-2 text-red-600" to="/browse">Browse cars</Link></div>;
@@ -50,7 +50,6 @@ export default function CarDetails() {
   const displayMainVariants = configuredMainVariants.length
     ? configuredMainVariants.filter(group=>group.is_visible!==false).map(group=>({name:group.name,items:(group.subvariants||[]).filter(sub=>sub.is_visible!==false)})).filter(group=>group.items.length)
     : null;
-  const [variantPopup,setVariantPopup]=useState("");
 
   const visibleVariants=variants.filter(v=>v.is_visible!==false);
   const gallery=[...new Set([...(Array.isArray(car.gallery)?car.gallery:[]),car.image_url].filter(Boolean))];
