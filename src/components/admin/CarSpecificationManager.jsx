@@ -237,6 +237,7 @@ export default function CarSpecificationManager() {
   const [activeVariant, setActiveVariant] = useState(0);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [colorImageFiles, setColorImageFiles] = useState({});
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -285,7 +286,21 @@ export default function CarSpecificationManager() {
     if (variants.some(v => !String(v.name || "").trim())) { setError("Har variant ka name required hai."); return; }
     setSaving(true); setError(""); setMessage("");
     try {
-      const variantsToSave = variants.map(variant => ({ ...variant, colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean) }));
+      const variantsToSave = await Promise.all(variants.map(async (variant, variantIndex) => {
+        const colorImages = { ...(variant.color_images || variant.colorImages || {}) };
+        for (const color of (Array.isArray(variant.colors) ? variant.colors : []).map(value => String(value || "").trim()).filter(Boolean)) {
+          const file = colorImageFiles[`${variantIndex}::${color}`];
+          if (file) {
+            const uploaded = await base44.integrations.Core.UploadFile({ file });
+            colorImages[color] = uploaded.file_url;
+          }
+        }
+        return {
+          ...variant,
+          colors: (Array.isArray(variant.colors) ? variant.colors : []).map(color => String(color || "").trim()).filter(Boolean),
+          color_images: colorImages
+        };
+      }));
       await base44.entities.Car.update(selected.id, {
         ...modelData,
         variants: variantsToSave,
@@ -368,7 +383,19 @@ export default function CarSpecificationManager() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {["name","price","fuel_type","transmission","mileage","engine","power","torque"].map(field=><label key={field} className="text-xs text-muted-foreground">{({name:"Variant Name",price:"Price (₹)",fuel_type:"Fuel Type",transmission:"Transmission",mileage:"Mileage",engine:"Engine",power:"Power",torque:"Torque"})[field]}<input type={field==="price"?"number":"text"} value={variants[activeVariant][field] ?? ""} onChange={e=>updateVariant(activeVariant,{[field]:e.target.value})} className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>)}
             </div>
-            <label className="block text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={(variants[activeVariant].colors || []).join(", ")} onChange={e=>updateVariant(activeVariant,{colors:e.target.value.split(",").map(x=>x.trim())})} placeholder="Pearl Arctic White, Splendid Silver, Magma Grey" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+            <label className="block text-xs text-muted-foreground">Variant Colours (comma-separated)<input value={(variants[activeVariant].colors || []).join(", ")} onChange={e=>updateVariant(activeVariant,{colors:e.target.value.split(",").map(x=>x.trim()).filter(Boolean)})} placeholder="Pearl Arctic White, Splendid Silver, Magma Grey" className="mt-1 w-full border border-hairline bg-background px-3 py-2 text-sm"/></label>
+            {(variants[activeVariant].colors || []).filter(Boolean).map(color => {
+              const colorImages = variants[activeVariant].color_images || variants[activeVariant].colorImages || {};
+              const fileKey = `${activeVariant}::${color}`;
+              return <div key={fileKey} className="grid gap-2 rounded-lg border border-hairline p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
+                <div><p className="text-sm font-medium">{color}</p><p className="text-xs text-muted-foreground">Is variant ke is colour ki exact car image</p></div>
+                <div className="space-y-2">
+                  <input value={String(colorImages[color] || "")} onChange={e=>updateVariant(activeVariant,{color_images:{...colorImages,[color]:e.target.value}})} placeholder="Image URL / link paste karein" className="w-full border border-hairline bg-background px-3 py-2 text-xs"/>
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>setColorImageFiles(current=>({...current,[fileKey]:e.target.files?.[0] || null}))} className="w-full text-xs file:mr-2 file:px-2 file:py-1.5 file:border file:border-hairline file:bg-secondary file:text-foreground"/>
+                  {colorImageFiles[fileKey] && <p className="text-xs text-emerald-700">{colorImageFiles[fileKey].name} selected</p>}
+                </div>
+              </div>;
+            })}
             <div className="flex items-center justify-between"><h4 className="font-semibold">Variant Specifications</h4><button onClick={()=>addSection(activeVariant)} className="btn-ghost px-3 py-2 text-xs"><Plus className="mr-1 inline h-4 w-4"/>Add Section</button></div>
             {(variants[activeVariant].specifications||[]).map((section,si)=><div key={si} className="rounded-lg border border-hairline">
               <div className="flex items-center gap-2 border-b border-hairline p-3"><input value={section.section||""} onChange={e=>updateSection(activeVariant,si,{section:e.target.value})} className="min-w-0 flex-1 bg-transparent text-sm font-semibold" placeholder="Section name"/><button onClick={()=>updateVariant(activeVariant,{specifications:variants[activeVariant].specifications.filter((_,i)=>i!==si)})} className="text-red-500"><Trash2 className="h-4 w-4"/></button></div>
