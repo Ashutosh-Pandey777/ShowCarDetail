@@ -172,7 +172,7 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
     )?.[1];
     const image = (typeof item === "object" && (item?.image_url || item?.image || item?.url)) || mappedImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
-    const parts = name.split(/\\s+with\\s+/i).map(part=>part.replace(/\\s+roof$/i,"").trim()).filter(Boolean).slice(0,2);
+    const parts = name.split(/\s+with\s+/i).map(part=>part.replace(/\s+roof$/i,"").trim()).filter(Boolean).slice(0,2);
     return { name, image, hex, parts, index };
   }).filter(Boolean);
   const [selected, setSelected] = React.useState(0);
