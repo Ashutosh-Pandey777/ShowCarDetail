@@ -172,7 +172,8 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
     )?.[1];
     const image = (typeof item === "object" && (item?.image_url || item?.image || item?.url)) || mappedImage || "";
     const hex = (typeof item === "object" && (item.hex || item.color)) || colourHex(name);
-    return { name, image, hex, index };
+    const parts = name.split(/\\s+with\\s+/i).map(part=>part.replace(/\\s+roof$/i,"").trim()).filter(Boolean).slice(0,2);
+    return { name, image, hex, parts, index };
   }).filter(Boolean);
   const [selected, setSelected] = React.useState(0);
   useEffect(() => setSelected(0), [title, colors.length]);
@@ -187,9 +188,10 @@ function ColourGallery({ title, colors = [], images = {}, fallbackImage }) {
         <div className="bg-slate-50 px-4 py-6 sm:px-8">
           <div className="flex flex-wrap items-center justify-center gap-3">
             {entries.map((entry, i)=><button key={entry.name+i} type="button" aria-label={entry.name} title={entry.name} onClick={()=>setSelected(i)} className={"flex h-11 w-11 items-center justify-center rounded-xl border bg-white shadow-sm "+(selected===i?"border-slate-500 ring-2 ring-slate-300":"border-slate-200")}>
-              <span className="h-8 w-8 rounded-lg border border-black/10" style={{backgroundColor:entry.hex}}>{selected===i?<span className="grid h-full place-items-center text-slate-700">✓</span>:null}</span>
+              <span className="relative h-8 w-8 overflow-hidden rounded-lg border border-black/10" style={{background:entry.parts.length>1?'linear-gradient(90deg, '+colourHex(entry.parts[0])+' 0 50%, '+colourHex(entry.parts[1])+' 50% 100%)':entry.hex}}>{selected===i?<span className="grid h-full place-items-center bg-white/35 font-bold text-slate-900">✓</span>:null}</span>
             </button>)}
           </div>
+          <p className="mt-4 text-center text-base font-semibold text-slate-800">{active?.name || "Select a colour"}</p>
         </div>
       </div>
     </> : <p className="mt-2 text-sm text-slate-500">Colour options will appear when added in Admin Dashboard.</p>}
