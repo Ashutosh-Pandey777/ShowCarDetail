@@ -202,15 +202,32 @@ async function migrateLegacyVariantRows(rows) {
       if (brandPrefix && variantName.toLowerCase().startsWith(brandPrefix.toLowerCase())) variantName = variantName.slice(brandPrefix.length).trim();
       if (variantName.toLowerCase().startsWith(modelName.toLowerCase())) variantName = variantName.slice(modelName.length).trim();
       variantName = variantName || String(child.name || "Variant");
+      const { id, model_name, created_date, updated_date, brand, ...legacyVariantFields } = child;
       const variant = {
-        name: variantName, is_visible: child.is_visible !== false, price: child.price || 0, fuel_type: child.fuel_type || "",
-        transmission: child.transmission || "", mileage: child.mileage || "",
-        engine: child.engine || "", power: child.power || "", torque: child.torque || "",
-        specifications: child.specifications || []
+        ...legacyVariantFields,
+        name: variantName,
+        is_visible: child.is_visible !== false,
+        price: child.price ?? 0,
+        fuel_type: child.fuel_type || "",
+        transmission: child.transmission || "",
+        mileage: child.mileage || "",
+        engine: child.engine || "",
+        power: child.power || "",
+        torque: child.torque || "",
+        colors: Array.isArray(child.colors) ? child.colors : [],
+        dual_tone: child.dual_tone || "",
+        specifications: Array.isArray(child.specifications) ? child.specifications : []
       };
       const existingIndex = variants.findIndex(v => normalize(v.name) === normalize(variant.name));
-      if (existingIndex >= 0) variants[existingIndex] = { ...variants[existingIndex], ...variant };
-      else variants.push(variant);
+      if (existingIndex >= 0) {
+        const existing = variants[existingIndex];
+        const mergedVariant = { ...existing };
+        Object.entries(variant).forEach(([key, value]) => {
+          const isEmptyArray = Array.isArray(value) && value.length === 0;
+          if (value !== "" && value != null && !isEmptyArray) mergedVariant[key] = value;
+        });
+        variants[existingIndex] = mergedVariant;
+      } else variants.push(variant);
     }
     let parentId = parent?.id;
     if (parentId) {
@@ -220,9 +237,8 @@ async function migrateLegacyVariantRows(rows) {
       const created = await base44.entities.Car.create({ ...base, name: modelName, variants });
       parentId = created?.id;
     }
-    if (parentId) {
-      for (const child of children) await base44.entities.Car.delete(child.id);
-    }
+    // Keep legacy child records as a recovery copy. Do not hard-delete source
+    // records during automatic migration; cleanup requires a verified backup and audit.
   }
   return base44.entities.Car.list("-created_date", 500);
 }
