@@ -263,6 +263,7 @@ function parseComparisonWorkbook(buffer, knownBrands) {
   const minimumPrice = allPrices.length ? Math.min(...allPrices) : 0;
   const maximumPrice = allPrices.length ? Math.max(...allPrices) : 0;
   const firstVariant = variants[0];
+  const commonValue = field => variants.map(variant => text(variant[field])).find(Boolean) || "";
   const allGallery = unique(variants.flatMap(variant => variant.gallery));
   const allImageLinks = variants.reduce((result, variant) => ({ ...result, ...variant.image_links }), {});
   const allColorImages = variants.reduce((result, variant) => ({ ...result, ...variant.color_images }), {});
@@ -463,7 +464,7 @@ export default function VehicleExcelImportManager() {
           brochure_url: model.brochure_url || existing?.brochure_url || "",
           color_reference_url: model.color_reference_url || existing?.color_reference_url || "",
           colors: unique([...(existing?.colors || []), ...(model.colors || [])]),
-          model_specifications: mergeSections(model.model_specifications, existing?.model_specifications || []),
+          model_specifications: model.model_specifications,
           import_source: model.import_source,
           import_file_name: file?.name || "",
           imported_at: new Date().toISOString()
