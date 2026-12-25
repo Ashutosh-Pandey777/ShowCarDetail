@@ -29,7 +29,7 @@ function cellUrl(sheet, rowIndex, columnIndex) {
   if (target) return text(target);
   const value = cellValue(sheet, rowIndex, columnIndex);
   if (/^https?:\/\//i.test(value)) return value;
-  const formula = String(cell.f || "");
+  const formula = String(cell.f || cell.v || "");
   const match = formula.match(/IMAGE\(\s*"([^"]+)"/i);
   return match ? match[1] : "";
 }
