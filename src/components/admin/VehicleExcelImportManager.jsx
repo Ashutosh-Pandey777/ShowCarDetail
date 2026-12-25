@@ -220,8 +220,17 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     }
 
     const specItems = specifications.flatMap(section => section.items);
-    const mileageItem = specItems.find(item => /^mileage/i.test(item.label));
-    const torqueItem = specItems.find(item => /max torque/i.test(item.label));
+    const findSpec = pattern => specItems.find(item => pattern.test(item.label));
+    const mileageItem = findSpec(/^mileage/i);
+    const torqueItem = findSpec(/max torque|^torque/i);
+    const seatingItem = findSpec(/seating capacity|^seating/i);
+    const bootSpaceItem = findSpec(/boot space|luggage capacity/i);
+    const safetyRatingItem = findSpec(/safety rating|global ncap|bharat ncap/i);
+    const launchYearItem = findSpec(/launch year|model year/i);
+    const rangeItem = findSpec(/driving range|^range/i);
+    const importantCommonItems = specItems.filter(item =>
+      /ground clearance|wheelbase|fuel tank capacity|dimensions|length|width|height|turning radius|kerb weight|gross weight/i.test(item.label)
+    );
     variants.push({
       name,
       is_visible: true,
@@ -232,6 +241,11 @@ function parseComparisonWorkbook(buffer, knownBrands) {
       engine,
       power,
       torque: torqueItem?.value || "",
+      seating: seatingItem?.value || "",
+      boot_space: bootSpaceItem?.value || "",
+      safety_rating: safetyRatingItem?.value || "",
+      launch_year: launchYearItem?.value || "",
+      range_km: rangeItem?.value || "",
       colors: unique(colors),
       color_images: colorImages,
       description,
@@ -255,8 +269,15 @@ function parseComparisonWorkbook(buffer, knownBrands) {
   const brochureUrl = variants.map(variant => variant.brochure_url).find(Boolean) || "";
   const colorReferenceUrl = variants.map(variant => variant.color_reference_url).find(Boolean) || "";
   const description = introDescription || variants.map(variant => variant.description).find(Boolean) || "";
-  // Do not derive model-level "common specifications" from variant data.
-  // The values belong to each variant; existing manually maintained common specs are preserved on merge.
+  // Keep model-level common data aligned with the Cars tab fields.
+  // Only a small set of useful shared technical specs goes into Common Specifications;
+  // full specification lists remain variant-specific under each variant.
+  const modelSpecifications = [];
+  for (const item of firstVariant.specifications.flatMap(section => section.items)) {
+    if (/ground clearance|wheelbase|fuel tank capacity|dimensions|length|width|height|turning radius|kerb weight|gross weight/i.test(item.label)) {
+      addSpec(modelSpecifications, "Key Specifications", item.label, item.value);
+    }
+  }
 
   const model = {
     brand,
@@ -275,6 +296,12 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     engine: firstVariant.engine,
     power: firstVariant.power,
     mileage: firstVariant.mileage,
+    torque: firstVariant.torque,
+    seating: firstVariant.seating,
+    boot_space: firstVariant.boot_space,
+    safety_rating: firstVariant.safety_rating,
+    launch_year: firstVariant.launch_year,
+    range_km: firstVariant.range_km,
     image_url: firstVariant.image_url || allGallery[0] || "",
     gallery: allGallery,
     image_links: allImageLinks,
@@ -283,7 +310,7 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     color_reference_url: colorReferenceUrl,
     colors: unique(variants.flatMap(variant => variant.colors)),
     variants,
-    model_specifications: [],
+    model_specifications: modelSpecifications,
     import_source: "Original comparison Excel format"
   };
 
@@ -415,7 +442,18 @@ export default function VehicleExcelImportManager() {
           price: model.price || existing?.price || 0,
           max_price: model.max_price || existing?.max_price || model.price || 0,
           price_range_label: model.price_range_label || existing?.price_range_label || "",
-          body_type: model.body_type || existing?.body_type || existing?.type || "",
+          body_type: model.body_type || existing?.body_type || existing?.vehicle_type || existing?.type || "",
+          fuel_type: model.fuel_type || existing?.fuel_type || "",
+          transmission: model.transmission || existing?.transmission || "",
+          engine: model.engine || existing?.engine || "",
+          power: model.power || existing?.power || "",
+          mileage: model.mileage || existing?.mileage || "",
+          torque: model.torque || existing?.torque || "",
+          seating: model.seating || existing?.seating || "",
+          boot_space: model.boot_space || existing?.boot_space || "",
+          safety_rating: model.safety_rating || existing?.safety_rating || "",
+          launch_year: model.launch_year || existing?.launch_year || "",
+          range_km: model.range_km || existing?.range_km || "",
           description: model.description || existing?.description || existing?.overview || "",
           variants: mergedVariants,
           gallery: unique([...(existing?.gallery || []), ...(model.gallery || [])]),
