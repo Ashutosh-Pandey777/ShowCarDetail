@@ -7,7 +7,7 @@ const norm = value => String(value ?? "").toLowerCase().replace(/\+/g, "plus").r
 const slug = value => String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const text = value => String(value ?? "").trim();
 const unique = values => [...new Set((values || []).map(text).filter(Boolean))];
-const rowsOf = sheet => XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false });
+const rowsOf = sheet => XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false, range: 0 });
 
 function cellValue(sheet, rowIndex, columnIndex) {
   const address = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
