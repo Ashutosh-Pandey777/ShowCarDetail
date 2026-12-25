@@ -57,17 +57,37 @@ function moneyInRupees(value) {
   return number ? Math.round(Number(number[0])) : 0;
 }
 
+const cleanSpecLabel = value => text(value).replace(/\s*\(\s*know\s*more\s*\)\s*/ig, "").trim();
+
+function bodyTypeFromDescription(description) {
+  const value = text(description);
+  const types = [
+    ["Compact SUV", /compact\s+suv/i],
+    ["SUV", /\bsuv\b|sport utility vehicle/i],
+    ["Hatchback", /\bhatchback\b/i],
+    ["Compact Sedan", /compact\s+sedan/i],
+    ["Sedan", /\bsedan\b/i],
+    ["MUV", /\bmuv\b|multi.?utility vehicle/i],
+    ["Coupe", /\bcoupe\b/i],
+    ["Convertible", /\bconvertible\b/i],
+    ["Pickup", /\bpick.?up\b/i],
+    ["Minivan", /\bminivan\b/i]
+  ];
+  return types.find(([, pattern]) => pattern.test(value))?.[0] || "";
+}
+
 function addSpec(sections, sectionName, label, value) {
   const cleanValue = text(value);
-  if (!cleanValue) return;
+  const cleanLabel = cleanSpecLabel(label);
+  if (!cleanValue || !cleanLabel) return;
   let section = sections.find(item => norm(item.section) === norm(sectionName));
   if (!section) {
     section = { section: sectionName || "Specifications", items: [] };
     sections.push(section);
   }
-  if (!section.items.some(item => norm(item.label) === norm(label))) {
-    section.items.push({ label, value: cleanValue });
-  }
+  const existing = section.items.find(item => norm(item.label) === norm(cleanLabel));
+  if (existing) existing.value = cleanValue;
+  else section.items.push({ label: cleanLabel, value: cleanValue });
 }
 
 function findLabelRow(rows, label, start = 0) {
@@ -113,6 +133,8 @@ function parseComparisonWorkbook(buffer, knownBrands) {
   const transmissionRow = findLabelRow(rows, "Transmission", headerIndex + 1);
   const fuelRow = findLabelRow(rows, "Fuel Type", headerIndex + 1);
   const brochureRow = findLabelRow(rows, "Brochure");
+  const descriptionRow = findLabelRow(rows, "Description");
+  const introDescription = text(rows[2]?.[1]);
   const colourRow = findLabelRow(rows, "Colours");
   const reviewsRow = findLabelRow(rows, "User Reviews");
   const imageSectionRow = findLabelRow(rows, "Images");
@@ -147,7 +169,7 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     let currentSection = "Specifications";
 
     for (let r = headerIndex + 1; r < (brochureRow >= 0 ? brochureRow : rows.length); r++) {
-      const label = text(rows[r]?.[1]);
+      const label = cleanSpecLabel(rows[r]?.[1]);
       if (!label) continue;
       const value = text(rows[r]?.[columnIndex]);
       if (!value) {
@@ -160,13 +182,20 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     }
 
     const colors = [];
+    const colorImages = {};
     if (colourRow >= 0) {
       const colourEnd = reviewsRow > colourRow ? reviewsRow : (imageSectionRow > colourRow ? imageSectionRow : rows.length);
       for (let r = colourRow + 1; r < colourEnd; r++) {
-        const value = text(rows[r]?.[columnIndex]);
-        if (value && !/view colour images/i.test(value) && !/^https?:\/\//i.test(value)) colors.push(value);
+        const rawValue = cellValue(sheet, r, columnIndex);
+        const value = text(rawValue || rows[r]?.[columnIndex]);
+        const colorName = value.split(/\r?\n/)[0].trim();
+        if (!colorName || /view colour images/i.test(colorName) || /^https?:\/\//i.test(colorName)) continue;
+        colors.push(colorName);
+        const colorImageUrl = cellUrl(sheet, r, columnIndex);
+        if (colorImageUrl) colorImages[colorName] = colorImageUrl;
       }
     }
+    const description = descriptionRow >= 0 ? text(rows[descriptionRow]?.[columnIndex]) : "";
 
     const imageLinks = {};
     for (const imageRow of imageRows) {
@@ -203,6 +232,8 @@ function parseComparisonWorkbook(buffer, knownBrands) {
       power,
       torque: torqueItem?.value || "",
       colors: unique(colors),
+      color_images: colorImages,
+      description,
       specifications,
       image_url: imageUrl,
       gallery,
@@ -219,8 +250,10 @@ function parseComparisonWorkbook(buffer, knownBrands) {
   const firstVariant = variants[0];
   const allGallery = unique(variants.flatMap(variant => variant.gallery));
   const allImageLinks = variants.reduce((result, variant) => ({ ...result, ...variant.image_links }), {});
+  const allColorImages = variants.reduce((result, variant) => ({ ...result, ...variant.color_images }), {});
   const brochureUrl = variants.map(variant => variant.brochure_url).find(Boolean) || "";
   const colorReferenceUrl = variants.map(variant => variant.color_reference_url).find(Boolean) || "";
+  const description = introDescription || variants.map(variant => variant.description).find(Boolean) || "";
   const modelSpecifications = [];
   const firstSpecLabels = new Set();
   for (const variant of variants) {
@@ -239,6 +272,8 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     name: modelName,
     brand_slug: slug(brand),
     condition: "New",
+    body_type: bodyTypeFromDescription(description),
+    description,
     price: minimumPrice,
     max_price: maximumPrice,
     price_range_label: minimumPrice && maximumPrice
@@ -252,6 +287,7 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     image_url: firstVariant.image_url || allGallery[0] || "",
     gallery: allGallery,
     image_links: allImageLinks,
+    color_images: allColorImages,
     brochure_url: brochureUrl,
     color_reference_url: colorReferenceUrl,
     colors: unique(variants.flatMap(variant => variant.colors)),
@@ -271,9 +307,22 @@ function parseComparisonWorkbook(buffer, knownBrands) {
 }
 
 function mergeSections(incoming = [], existing = []) {
-  const result = incoming.map(section => ({ ...section, items: [...(section.items || [])] }));
+  const result = (incoming || []).map(section => ({
+    ...section,
+    items: (section.items || []).map(item => ({ ...item, label: cleanSpecLabel(item.label) }))
+  }));
   for (const oldSection of existing || []) {
-    if (!result.some(section => norm(section.section) === norm(oldSection.section))) result.push(oldSection);
+    const target = result.find(section => norm(section.section) === norm(oldSection.section));
+    if (!target) {
+      result.push(oldSection);
+      continue;
+    }
+    for (const oldItem of oldSection.items || []) {
+      const label = cleanSpecLabel(oldItem.label);
+      const match = target.items.find(item => norm(item.label) === norm(label));
+      if (!match) target.items.push({ ...oldItem, label });
+      // If a label exists in both files, the incoming Excel value wins.
+    }
   }
   return result;
 }
@@ -354,6 +403,8 @@ export default function VehicleExcelImportManager() {
               specifications: mergeSections(incoming.specifications, old.specifications),
               price: incoming.price || old.price || 0,
               colors: incoming.colors?.length ? incoming.colors : (old.colors || []),
+              color_images: { ...(old.color_images || old.colorImages || {}), ...(incoming.color_images || {}) },
+              description: incoming.description || old.description || "",
               image_url: incoming.image_url || old.image_url || "",
               gallery: incoming.gallery?.length ? unique([...(old.gallery || []), ...incoming.gallery]) : (old.gallery || []),
               image_links: { ...(old.image_links || {}), ...(incoming.image_links || {}) }
@@ -370,15 +421,17 @@ export default function VehicleExcelImportManager() {
           price: model.price || existing?.price || 0,
           max_price: model.max_price || existing?.max_price || model.price || 0,
           price_range_label: model.price_range_label || existing?.price_range_label || "",
-          body_type: model.body_type || existing?.body_type || "",
+          body_type: model.body_type || existing?.body_type || existing?.type || "",
+          description: model.description || existing?.description || existing?.overview || "",
           variants: mergedVariants,
           gallery: unique([...(existing?.gallery || []), ...(model.gallery || [])]),
           image_links: { ...(existing?.image_links || {}), ...(model.image_links || {}) },
+          color_images: { ...(existing?.color_images || existing?.colorImages || {}), ...(model.color_images || {}) },
           image_url: model.image_url || existing?.image_url || "",
           brochure_url: model.brochure_url || existing?.brochure_url || "",
           color_reference_url: model.color_reference_url || existing?.color_reference_url || "",
           colors: unique([...(existing?.colors || []), ...(model.colors || [])]),
-          model_specifications: model.model_specifications?.length ? model.model_specifications : (existing?.model_specifications || []),
+          model_specifications: mergeSections(model.model_specifications, existing?.model_specifications || []),
           import_source: model.import_source,
           import_file_name: file?.name || "",
           imported_at: new Date().toISOString()
