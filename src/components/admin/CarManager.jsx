@@ -138,12 +138,12 @@ export default function CarManager() {
                   <div className="font-medium">{c.name}</div>
                   <div className="text-xs text-muted-foreground">{c.brand}</div>
                 </td>
-                <td className="px-4 py-3">{c.body_type}</td>
+                <td className="px-4 py-3">{c.body_type || c.vehicle_type || c.type || "—"}</td>
                 <td className="px-4 py-3">{c.fuel_type}</td>
                 <td className="px-4 py-3 text-right font-mono-data">{formatPriceRange(c.price, c.max_price)}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setColorImageFiles({}); setFormError(""); setEditing({ ...c, color_images: c.color_images || c.colorImages || {}, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => { setImageFile(null); setGalleryFiles([]); setColorImageFiles({}); setFormError(""); setEditing({ ...c, body_type: c.body_type || c.vehicle_type || c.type || "", color_images: c.color_images || c.colorImages || {}, gallery: toList(c.gallery).join(", "), colors: (c.colors || []).join(", "), features: (c.features || []).join(", "), tags: (c.tags || []).join(", ") }); }} className="p-1.5 text-muted-foreground hover:text-primary"><Pencil className="w-4 h-4" /></button>
                     <button onClick={() => remove(c.id)} className="p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </td>
