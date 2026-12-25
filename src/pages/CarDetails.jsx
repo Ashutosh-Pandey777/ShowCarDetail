@@ -114,10 +114,8 @@ export default function CarDetails() {
             const indexes=items.map(item=>variants.indexOf(item)).filter(i=>i>=0);
             const prices=items.map(x=>Number(x.price)||0).filter(x=>x>0);
             const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
-            const isExpanded=expandedTrimGroups[trim]??(items.length<=3);
-            const shownItems=isExpanded?items:items.slice(0,3);
-            const previousTrim=groupIndex>0?orderedTrimGroups[groupIndex-1][0]:'';
-            const addedFeatures=getTrimFeaturesOver(groupIndex);
+            const isExpanded=expandedTrimGroups[trim]??false;
+            const shownItems=isExpanded?items:[ ];
             return <article key={trim} className="border-b border-slate-200 p-4 last:border-b-0 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -127,12 +125,12 @@ export default function CarDetails() {
                     Compare
                   </label>
                 </div>
-                <p className="whitespace-nowrap text-lg font-semibold">{prices.length?(max>min?'Rs. '+(min/100000).toFixed(2)+' - '+(max/100000).toFixed(2)+' Lakh':priceValue(min)):'Price on request'}</p>
+                <div className="flex shrink-0 flex-col items-end gap-3">
+                  <p className="whitespace-nowrap text-lg font-semibold">{prices.length?(max>min?'Rs. '+(min/100000).toFixed(2)+' - '+(max/100000).toFixed(2)+' Lakh':priceValue(min)):'Price on request'}</p>
+                  <a href="#dealer-inquiry" className="text-sm font-medium text-sky-700 hover:underline">Get Offers</a>
+                </div>
               </div>
-              {addedFeatures.length>0&&previousTrim&&<div className="mt-3 text-[15px] leading-6 text-slate-700">
-                <b>Features over {previousTrim}:</b> {addedFeatures.join('  |  ')}
-              </div>}
-              <div className="mt-3 overflow-hidden rounded-2xl border border-slate-300 bg-[#f7f7f7]">
+              {isExpanded&&<div className="mt-3 overflow-hidden rounded-2xl border border-slate-300 bg-[#f7f7f7]">
                 {shownItems.map((item,itemIndex)=>{
                   const index=variants.indexOf(item);
                   const fuel=item.fuel_type||(/\\b(cng|petrol|diesel|electric|hybrid)\\b/i.exec(item.name||'')?.[1]||'Fuel');
@@ -153,12 +151,12 @@ export default function CarDetails() {
                     </div>
                   </div>;
                 })}
-              </div>
-              {items.length>2&&<div className="mt-3 flex justify-center">
-                <button type="button" onClick={()=>setExpandedTrimGroups(prev=>({...prev,[trim]:!isExpanded}))} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
-                  {isExpanded?'Collapse':'View More'} {isExpanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}
-                </button>
               </div>}
+              <div className="mt-3 flex justify-center">
+                <button type="button" aria-expanded={isExpanded} onClick={()=>setExpandedTrimGroups(prev=>({...prev,[trim]:!isExpanded}))} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-base font-medium text-slate-600 hover:bg-slate-100">
+                  {isExpanded?'Collapse':`View ${items.length} ${items.length===1?'Variant':'Variants'}`} {isExpanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}
+                </button>
+              </div>
             </article>;
           }):<p className="p-8 text-center text-sm text-slate-500">No variants available.</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-4">
