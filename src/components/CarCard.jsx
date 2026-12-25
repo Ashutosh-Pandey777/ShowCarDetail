@@ -4,6 +4,7 @@ import {Fuel,Gauge,Cog,Users,Heart,MapPin} from 'lucide-react';
 import CarPhoto from '@/components/CarPhoto';
 export default function CarCard({car,showConditionBadge=false}){
  const condition=String(car.condition||'').trim().toLowerCase();
+ const used=condition==='used';
  const upcoming=condition==='upcoming';
  const isNew=condition==='new';
  const badgeLabel=upcoming?'Upcoming':isNew?'New':'';
