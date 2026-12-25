@@ -23,7 +23,7 @@ export default function Home(){
  const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const fuelOptions=['Petrol','Diesel','CNG','Electric','Hybrid'];
  const [selectedFuel,setSelectedFuel]=useState('Petrol');
- const fuelCars=useMemo(()=>newCars.filter(c=>normalize(c.fuel_type)===normalize(selectedFuel)).slice(0,4),[newCars,selectedFuel]);
+ const fuelCars=useMemo(()=>cars.filter(c=>{const status=String(c.condition||c.listing_type||'').trim().toLowerCase();return (!status||status==='select'||status==='new')&&normalize(c.fuel_type)===normalize(selectedFuel);}).slice(0,4),[cars,selectedFuel]);
  const DEFAULT_BUDGETS=[
   {title:'Under 5 Lakh',group:'under',mode:'price',min:0,max:500000,sort_order:0},
   {title:'5 - 10 Lakh',group:'under',mode:'price',min:500000,max:1000000,sort_order:1},
