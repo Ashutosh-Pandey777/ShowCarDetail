@@ -450,7 +450,7 @@ export default function VehicleExcelImportManager() {
           created++;
         }
       }
-      setResult("Import complete: " + created + " new model, " + updated + " updated model. " + summary.variants + " variants, " + summary.specifications + " specification entries aur " + summary.images + " image links process hue.");
+      setResult("Import complete: " + created + " new model, " + updated + " updated model. " + summary.variants + " variants, " + summary.specifications + " specification entries, " + summary.images + " car image links aur " + summary.colorImages + " colour image links process hue.");
       const refreshed = await base44.entities.Car.list("-created_date", 500);
       setPreview(current => current ? { ...current, existingCars: Array.isArray(refreshed) ? refreshed : [] } : current);
     } catch (error) {
