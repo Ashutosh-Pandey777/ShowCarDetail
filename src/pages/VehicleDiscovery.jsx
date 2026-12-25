@@ -24,7 +24,7 @@ export default function VehicleDiscovery({vehicle='Bike',section='brand'}){
  const budgetOptions=useMemo(()=>{const defaults=cfg.budgets.map(([title,min,max])=>({title,min,max,mode:'price',active:true}));if(kind!=='Car'||!budgetItems.length)return defaults;const saved=budgetItems.map(x=>{let d={};try{d=JSON.parse(x.description||'{}')}catch{}return {...d,...x,title:x.title,min:Number(d.min??x.min)||0,max:Number(d.max??x.max)||999999999,mode:d.mode||'price'};});const merged=defaults.map(d=>{const found=saved.find(x=>x.title===d.title);return found?{...d,...found}:d;});const extras=saved.filter(x=>!defaults.some(d=>d.title===x.title));return [...merged,...extras].filter(x=>x.active!==false).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));},[cfg.budgets,kind,budgetItems]);
  const visible=useMemo(()=>{
   let rows=items.filter(x=>x.active!==false);
-  if(kind==='Car')rows=rows.filter(x=>section==='upcoming'?isUpcoming(x):String(x.condition||x.listing_type||'').trim().toLowerCase()==='new');
+  if(kind==='Car')rows=rows.filter(x=>{const status=String(x.condition||x.listing_type||x.type||'').trim().toLowerCase();const isSelect=!status||status==='select';return section==='upcoming'?(isUpcoming(x)||isSelect):(status==='new'||isSelect);});
   if(section==='popular')rows=rows.filter(isPopularBike);
   if(section==='upcoming')rows=rows.filter(isUpcoming);
   if(section==='brand'&&brand)rows=rows.filter(x=>norm(x.brand)===norm(brand));
