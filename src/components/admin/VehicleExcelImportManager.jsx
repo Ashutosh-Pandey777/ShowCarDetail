@@ -7,7 +7,21 @@ const norm = value => String(value ?? "").toLowerCase().replace(/\+/g, "plus").r
 const slug = value => String(value || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const text = value => String(value ?? "").trim();
 const unique = values => [...new Set((values || []).map(text).filter(Boolean))];
-const rowsOf = sheet => XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false, range: 0 });
+const rowsOf = sheet => {
+  const usedRange = XLSX.utils.decode_range(sheet["!ref"] || "A1");
+  const rows = [];
+  // Read from absolute column A so a blank leading column never shifts column B.
+  for (let rowIndex = 0; rowIndex <= usedRange.e.r; rowIndex++) {
+    const row = [];
+    for (let columnIndex = 0; columnIndex <= usedRange.e.c; columnIndex++) {
+      const address = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
+      const cell = sheet[address];
+      row.push(cell ? (cell.w ?? cell.v ?? "") : "");
+    }
+    rows.push(row);
+  }
+  return rows;
+};
 
 function cellValue(sheet, rowIndex, columnIndex) {
   const address = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
