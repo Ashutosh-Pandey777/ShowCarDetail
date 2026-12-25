@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import CarPhoto from '@/components/CarPhoto';
-import { Fuel, Gauge, Cog, Users, Zap, Shield, Ruler, Heart, Share2, Download, GitCompare, ChevronRight, Star, Check, MapPin } from 'lucide-react';
+import { Fuel, Gauge, Cog, Users, Zap, Shield, Ruler, Heart, Share2, Download, GitCompare, ChevronRight, ChevronUp, ChevronDown, Star, Check, MapPin } from 'lucide-react';
 import CarCard from '@/components/CarCard';
 import EMICalculator from '@/components/EMICalculator';
 import RateReviewFlow from '@/components/RateReviewFlow';
@@ -41,7 +41,7 @@ export default function CarDetails() {
   const navigate = useNavigate();
   const [car,setCar]=useState(null),[similar,setSimilar]=useState([]),[reviews,setReviews]=useState([]),[loading,setLoading]=useState(true);
   const [activeImg,setActiveImg]=useState(0),[activeTab,setActiveTab]=useState('Overview'),[fuelFilter,setFuelFilter]=useState('All'),[transFilter,setTransFilter]=useState('All');
-  const [selectedVariants,setSelectedVariants]=useState([]),[hideCommon,setHideCommon]=useState(false),[highlightDiff,setHighlightDiff]=useState(false),[selectedColor,setSelectedColor]=useState(null),[rateReviewOpen,setRateReviewOpen]=useState(false);
+  const [selectedVariants,setSelectedVariants]=useState([]),[hideCommon,setHideCommon]=useState(false),[highlightDiff,setHighlightDiff]=useState(false),[selectedColor,setSelectedColor]=useState(null),[rateReviewOpen,setRateReviewOpen]=useState(false),[expandedTrimGroups,setExpandedTrimGroups]=useState({});
   useEffect(()=>{let live=true;setLoading(true);base44.entities.Car.get(id).then(c=>{if(!live)return;setCar(c);setActiveImg(0);setSelectedVariants([]);setSelectedColor(null);if(c?.brand)base44.entities.Car.filter({brand:c.brand},'-created_date',30).then(rows=>live&&setSimilar(rows.filter(x=>x.id!==c.id&&String(x.condition||x.listing_type||'').trim().toLowerCase()===String(c.condition||c.listing_type||'').trim().toLowerCase()).slice(0,4))).catch(()=>{});base44.entities.Review.filter({car_name:c?.name},'-created_date',100).then(rows=>live&&setReviews(rows)).catch(()=>{});}).catch(()=>live&&setCar(null)).finally(()=>live&&setLoading(false));return()=>{live=false}},[id]);
   if(loading)return <div className="min-h-[60vh] grid place-items-center"><div className="h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-red-600"/></div>;
   if(!car)return <div className="min-h-[60vh] grid place-items-center text-slate-600">Vehicle not found. <Link className="ml-2 text-red-600" to="/browse">Browse cars</Link></div>;
@@ -59,9 +59,33 @@ export default function CarDetails() {
   const isDzire=/dzire/i.test(car.name||"");
   const colorImages={...(isBrezza?BREZZA_COLOUR_IMAGES:{}),...(isFronx?FRONX_COLOUR_IMAGES:{}),...(isDzire?DZIRE_COLOUR_IMAGES:{}),...(car.color_images||car.colorImages||{}),...Object.assign({},...variants.map(v=>v.color_images||v.colorImages||{}))};
   const activeGallery=gallery;
-  const filteredVariants=visibleVariants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
+  const trimOrder=['Sigma','Delta','Delta Plus','Zeta','Zeta Plus','Alpha','Alpha (O)'];
+  const trimName=v=>{
+    const explicit=v.trim_name||v.trim||v.variant_group;
+    if(explicit)return String(explicit).trim();
+    let raw=String(v.name||'Variant');
+    [car.brand,car.name].filter(Boolean).sort((a,b)=>String(b).length-String(a).length).forEach(prefix=>{raw=raw.replace(new RegExp('^'+String(prefix).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\  const filteredVariants=visibleVariants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
   const trimName=v=>String(v.name||'Variant').replace(/\\s*[-|/]?\\s*(petrol|diesel|cng|electric|hybrid)\\s*$/i,'').replace(/\\s*[-|/]?\\s*(manual|automatic|amt|cvt|dct|at|mt)\\s*$/i,'').trim()||String(v.name||'Variant');
-  const variantGroups=filteredVariants.reduce((groups,v)=>{const name=trimName(v);if(!groups[name])groups[name]=[];groups[name].push(v);return groups;},{});
+  const variantGroups=filteredVariants.reduce((groups,v)=>{const name=trimName(v);if(!groups[name])groups[name]=[];groups[name].push(v);return groups;},{});')+'\\\\s*','i'),'');});
+    const match=raw.match(/\\b(Alpha\\s*\\(O\\)|Alpha\\s+O|Delta\\s+Plus|Zeta\\s+Plus|Sigma|Delta|Zeta|Alpha)\\b/i);
+    if(match)return match[1].replace(/\\s+/g,' ').replace(/^alpha\\s+o$/i,'Alpha (O)').replace(/\\b\\w/g,x=>x.toUpperCase());
+    return raw.replace(/\\b(petrol|diesel|cng|electric|hybrid|manual|automatic|amt|cvt|dct|at|mt)\\b/ig,'').replace(/\\b\\d+(?:\\.\\d+)?\\s*(?:cc|l|litre|liter)\\b/ig,'').replace(/[|,/-]+/g,' ').replace(/\\s+/g,' ').trim()||String(v.name||'Variant');
+  };
+  const variantGroups=visibleVariants.reduce((groups,v)=>{const name=trimName(v);if(!groups[name])groups[name]=[];groups[name].push(v);return groups;},{});
+  const orderedTrimGroups=Object.entries(variantGroups).sort((a,b)=>{
+    const ai=trimOrder.findIndex(x=>x.toLowerCase()===a[0].toLowerCase()),bi=trimOrder.findIndex(x=>x.toLowerCase()===b[0].toLowerCase());
+    return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0]);
+  });
+  const specItemsFor=items=>items.flatMap(x=>(x.specifications||[]).flatMap(s=>s.items||[])).filter(x=>x.label);
+  const hasFeature=x=>{const value=String(x.value??'').trim().toLowerCase();return value!==''&&!['no','false','not available','n/a','na','-','—'].includes(value);};
+  const trimFeatures=items=>{const map=new Map();specItemsFor(items).filter(hasFeature).forEach(x=>map.set(String(x.label).trim().toLowerCase(),String(x.label).trim()));return map;};
+  const priceValue=n=>Number(n)>0?'₹'+(Number(n)/100000).toFixed(2)+' Lakh':'Price on request';
+  const metric=(item,keys)=>{const direct=keys.map(k=>item?.[k]).find(x=>x!==undefined&&x!==null&&String(x).trim()!=='');if(direct)return String(direct);const found=specItemsFor([item]).find(x=>keys.some(k=>new RegExp(k.replace(/_/g,'[ _]'),'i').test(String(x.label||''))));return found?.value||'';};
+  const getTrimFeaturesOver=(groupIndex)=>{
+    if(groupIndex<=0)return [];
+    const current=trimFeatures(orderedTrimGroups[groupIndex][1]),previous=trimFeatures(orderedTrimGroups[groupIndex-1][1]);
+    return [...current.entries()].filter(([key])=>!previous.has(key)).map(([,label])=>label).slice(0,16);
+  };
   const chosen=variants.filter((v,i)=>v.is_visible!==false&&selectedVariants.includes(i));
   const specLabels=[...new Set(chosen.flatMap(v=>(v.specifications||[]).flatMap(s=>(s.items||[]).map(x=>x.label).filter(Boolean))))];
   const getSpec=(v,label)=>{const x=(v.specifications||[]).flatMap(s=>s.items||[]).find(x=>x.label===label);return x?.value||'—'};
@@ -79,10 +103,68 @@ export default function CarDetails() {
         <div><div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-slate-50"><CarPhoto car={{...car,image_url:activeGallery[activeImg]||car.image_url}} alt={car.name} className="h-full w-full object-contain"/>{activeGallery.length>1&&<><button onClick={()=>setActiveImg((activeImg-1+activeGallery.length)%activeGallery.length)} className="absolute left-3 rounded-full bg-white p-3 shadow">‹</button><button onClick={()=>setActiveImg((activeImg+1)%activeGallery.length)} className="absolute right-3 rounded-full bg-white p-3 shadow">›</button></>}</div><div className="mt-3 flex gap-2 overflow-x-auto">{activeGallery.map((src,i)=><button key={src+i} onClick={()=>setActiveImg(i)} className={'h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 '+(i===activeImg?'border-emerald-600':'border-slate-200')}><img src={src} alt="" className="h-full w-full object-contain"/></button>)}</div></div>
         <div className="flex flex-col justify-center p-2 sm:p-5"><p className="text-sm font-semibold text-slate-500">{car.brand} {car.name} Price</p><h2 className="mt-2 text-3xl font-extrabold">{price(car.price,car.max_price)}</h2><p className="mt-1 text-sm text-slate-500">Ex-showroom price · On-road price may vary by city</p><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">{[[ 'Fuel',car.fuel_type],['Mileage',car.mileage],['Transmission',car.transmission],['Engine',car.engine]].map(([k,v])=><div key={k} className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">{k}</p><p className="mt-1 text-sm font-semibold">{v||'—'}</p></div>)}</div><div className="mt-5 rounded-xl bg-slate-50 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-bold">EMI Calculator</p><p className="mt-1 text-sm text-slate-600">Estimate monthly payments for your selected car</p></div><Link to="/emi" className="rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-700">Calculate EMI</Link></div></div><a href="#dealer-inquiry" className="mt-5 rounded-lg bg-orange-600 px-5 py-3 text-center font-bold text-white hover:bg-orange-700">Get Best Offers</a><div className="mt-3 flex flex-wrap gap-3 text-sm"><Link to="/compare" className="font-semibold text-sky-700">Compare Cars</Link><button onClick={()=>navigator.clipboard?.writeText(window.location.href)} className="text-slate-600">Share</button></div></div>
       </section>
-      <section id="variants" className="scroll-mt-36 py-10"><div className="mb-4"><h2 className="text-2xl font-bold">{car.brand} {car.name} Variants</h2><p className="mt-1 text-sm text-slate-600">{visibleVariants.length} variants available. Select variants to compare their prices and specifications.</p></div>
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm"><div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 p-4"><span className="mr-2 text-sm font-semibold">Filter by:</span>{['All',...new Set(variants.map(v=>v.fuel_type).filter(Boolean))].map(f=><button key={f} onClick={()=>setFuelFilter(f)} className={'rounded-full border px-4 py-2 text-sm '+(fuelFilter===f?'border-emerald-700 bg-emerald-50 text-emerald-800':'border-slate-300 bg-white')}>{f}</button>)}<span className="ml-2 text-sm font-semibold">Transmission:</span>{['All','Manual','Automatic'].map(t=><button key={t} onClick={()=>setTransFilter(t)} className={'rounded-full border px-3 py-2 text-sm '+(transFilter===t?'border-emerald-700 bg-emerald-50 text-emerald-800':'border-slate-300 bg-white')}>{t}</button>)}</div>
-        {Object.keys(variantGroups).length?Object.entries(variantGroups).map(([trim,items])=>{const v=items[0],index=variants.indexOf(v),prices=items.map(x=>Number(x.price)||0).filter(x=>x>0),min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;return <div key={trim} className="border-b border-slate-100 p-4 last:border-0"><div className="flex flex-wrap items-center justify-between gap-3"><div><Link to={'/car/'+id+'/variant/'+index} className="text-lg font-bold text-sky-700 hover:underline">{trim} →</Link><p className="mt-1 text-sm text-slate-500">{items.length} fuel / transmission option{items.length===1?'':'s'} · Select pencil to view all details</p></div><div className="text-right"><p className="font-bold">{prices.length?price(min,max):'Price on request'}</p><p className="text-xs text-slate-500">Ex-showroom price range</p></div></div><div className="mt-3 flex justify-end"><label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={selectedVariants.includes(index)} onChange={()=>toggleVariant(index)} className="h-4 w-4 accent-emerald-700"/> Add to Compare</label></div></div>}) : <p className="p-8 text-center text-sm text-slate-500">No variants match these filters.</p>}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 p-4"><p className="text-sm font-semibold text-emerald-900">{selectedVariants.length} of 4 variants selected</p><button disabled={selectedVariants.length<2} onClick={()=>navigate('/car/'+id+'/compare?variants='+selectedVariants.join(','))} className="rounded-lg bg-orange-600 px-6 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Compare Selected Variants</button></div></div>
+      <section id="variants" className="scroll-mt-36 py-10">
+        <div className="mb-4">
+          <h2 className="text-2xl font-bold">{car.brand} {car.name} Variants</h2>
+          <p className="mt-1 text-sm text-slate-600">{visibleVariants.length} variants available. Choose a trim and compare individual fuel / transmission options.</p>
+        </div>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          {orderedTrimGroups.length?orderedTrimGroups.map(([trim,items],groupIndex)=>{
+            const indexes=items.map(item=>variants.indexOf(item)).filter(i=>i>=0);
+            const prices=items.map(x=>Number(x.price)||0).filter(x=>x>0);
+            const min=prices.length?Math.min(...prices):0,max=prices.length?Math.max(...prices):0;
+            const isExpanded=expandedTrimGroups[trim]??(items.length<=3);
+            const shownItems=isExpanded?items:items.slice(0,3);
+            const previousTrim=groupIndex>0?orderedTrimGroups[groupIndex-1][0]:'';
+            const addedFeatures=getTrimFeaturesOver(groupIndex);
+            return <article key={trim} className="border-b border-slate-200 p-4 last:border-b-0 sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Link to={'/car/'+id+'/variant/'+indexes[0]} className="text-xl font-semibold text-sky-700 hover:underline">{car.name} {trim}</Link>
+                  <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={indexes.some(i=>selectedVariants.includes(i))} onChange={()=>toggleVariant(indexes[0])} className="h-5 w-5 rounded border-slate-400 accent-sky-700"/>
+                    Compare
+                  </label>
+                </div>
+                <p className="whitespace-nowrap text-lg font-semibold">{prices.length?priceValue(min)+(max>min?' - '+priceValue(max).replace('₹','Rs. '):''):'Price on request'}</p>
+              </div>
+              {addedFeatures.length>0&&previousTrim&&<div className="mt-3 text-[15px] leading-6 text-slate-700">
+                <b>Features over {previousTrim}:</b> {addedFeatures.join('  |  ')}
+              </div>}
+              <div className="mt-3 overflow-hidden rounded-2xl border border-slate-300 bg-[#f7f7f7]">
+                {shownItems.map((item,itemIndex)=>{
+                  const index=variants.indexOf(item);
+                  const fuel=item.fuel_type||(/\\b(cng|petrol|diesel|electric|hybrid)\\b/i.exec(item.name||'')?.[1]||'Fuel');
+                  const transmission=item.transmission||(/\\b(automatic|manual|amt|cvt|dct|at|mt)\\b/i.exec(item.name||'')?.[1]||'Transmission');
+                  const power=metric(item,['power','bhp']);
+                  const torque=metric(item,['torque']);
+                  const mileage=metric(item,['mileage']);
+                  return <div key={index} className={'px-3 py-3 sm:px-4 '+(itemIndex?'border-t border-slate-300':'')}>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[17px]">
+                      <Link to={'/car/'+id+'/variant/'+index} className="font-medium text-slate-900 hover:text-sky-700">{fuel} | {transmission}</Link>
+                      <span className="font-medium">{priceValue(item.price)}</span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-slate-600">
+                        {[power,torque,mileage].filter(Boolean).map((value,i)=><span key={i} className="before:mr-1.5 before:inline-block before:h-1.5 before:w-1.5 before:rounded-full before:bg-slate-400">{value}</span>)}
+                      </div>
+                      <a href="#dealer-inquiry" className="font-semibold text-sky-700 hover:underline">Get Offers</a>
+                    </div>
+                  </div>;
+                })}
+              </div>
+              {items.length>2&&<div className="mt-3 flex justify-center">
+                <button type="button" onClick={()=>setExpandedTrimGroups(prev=>({...prev,[trim]:!isExpanded}))} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+                  {isExpanded?'Collapse':'View More'} {isExpanded?<ChevronUp size={17}/>:<ChevronDown size={17}/>}
+                </button>
+              </div>}
+            </article>;
+          }):<p className="p-8 text-center text-sm text-slate-500">No variants available.</p>}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm font-semibold text-slate-700">{selectedVariants.length} of 4 variants selected</p>
+            <button disabled={selectedVariants.length<2} onClick={()=>navigate('/car/'+id+'/compare?variants='+selectedVariants.join(','))} className="rounded-lg bg-orange-600 px-6 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Compare Selected Variants</button>
+          </div>
+        </div>
       </section>
       <section id="colours" className="scroll-mt-36 border-t border-slate-200 py-10"><ColourGallery title={car.brand+" "+car.name+" Colours"} colors={colors} images={colorImages} fallbackImage={car.image_url || gallery[0]} /></section>
       <section id="reviews" className="scroll-mt-36 border-t border-slate-200 py-10"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">User Reviews</h2></div>{reviews.length?<div className="mt-4 grid gap-4 md:grid-cols-2">{reviews.map(r=><div key={r.id} className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex justify-between gap-3"><b>{r.author||'User'}</b><span className="shrink-0 text-amber-500">★ {r.rating||'—'}/5</span></div>{r.title&&<h3 className="mt-3 font-semibold">{r.title}</h3>}<p className="mt-2 text-sm text-slate-600">{r.body||r.comment||r.review||''}</p><p className="mt-3 text-xs text-slate-500">{[r.generation,r.engine,r.transmission,r.variant_name].filter(Boolean).join(' · ')}</p></div>)}</div>:<p className="mt-2 text-sm text-slate-500">No reviews yet. Be the first to share your experience.</p>}</section>
