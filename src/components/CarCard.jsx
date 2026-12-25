@@ -3,11 +3,10 @@ import {Link} from 'react-router-dom';
 import {Fuel,Gauge,Cog,Users,Heart,MapPin} from 'lucide-react';
 import CarPhoto from '@/components/CarPhoto';
 export default function CarCard({car,showConditionBadge=false}){
- const condition=String(car.condition||car.listing_type||'').trim().toLowerCase();
- const used=condition==='used';
+ const condition=String(car.condition||'').trim().toLowerCase();
  const upcoming=condition==='upcoming';
  const isNew=condition==='new';
- const badgeLabel=used?'Used':upcoming?'Upcoming':isNew?'New':'';
+ const badgeLabel=upcoming?'Upcoming':isNew?'New':'';
  const minPrice=Number(car.price||0);
  const maxPrice=Number(car.max_price||minPrice);
  const formatPrice=value=>'₹'+(value/100000).toFixed(2)+' Lakh';
