@@ -301,6 +301,7 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     warnings: [
       "Excel mein " + variants.length + " variants aur " + firstSpecLabels.size + " specification fields detect hue.",
       "Image links ko model cover, gallery aur image_links mein map kiya gaya hai.",
+      Object.keys(allColorImages).length + " colour-wise image URLs aur " + (description ? "model description" : "no model description") + " detect hue.",
       "Excel mein on-road price nahi mila; sirf source ka ex-showroom variant price import hoga."
     ]
   };
@@ -375,7 +376,9 @@ export default function VehicleExcelImportManager() {
       models: preview.models.length,
       variants: preview.models.reduce((total, item) => total + item.variants.length, 0),
       specifications: preview.models.reduce((total, item) => total + item.variants.reduce((count, variant) => count + variant.specifications.reduce((sum, section) => sum + section.items.length, 0), 0), 0),
-      images: model?.gallery?.length || 0
+      images: model?.gallery?.length || 0,
+      colorImages: Object.keys(model?.color_images || {}).length,
+      hasDescription: Boolean(model?.description)
     };
   }, [preview]);
 
@@ -460,7 +463,7 @@ export default function VehicleExcelImportManager() {
   return <div className="space-y-5">
     <div>
       <h2 className="text-xl font-semibold">Bulk Car Comparison Excel Import</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Ab original comparison-sheet format upload karein: Key Highlights, Specifications, Colours, Brochure aur Images ek hi sheet mein. Pehle preview/validation hoga; confirm karne par hi Admin database update hoga.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Ab original comparison-sheet format upload karein: Key Highlights, Specifications, Colours, Brochure aur Images ek hi sheet mein. Pehle preview/validation hoga; confirm karne par hi Admin data store update hoga.</p>
     </div>
 
     <div className="grid gap-3 md:grid-cols-2">
@@ -475,7 +478,8 @@ export default function VehicleExcelImportManager() {
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Variant names and prices from Key Highlights.</li>
           <li>All specification sections and their variant-wise values.</li>
-          <li>Variant-wise colours, brochure URL and colour reference URL.</li>
+          <li>Variant-wise colours, colour-wise image URLs, brochure URL and colour reference URL.</li>
+          <li>Model description and variant-wise descriptions.</li>
           <li>Car Image, Front Left, Front, Front Right, Side and Interior image links.</li>
           <li>Minimum / maximum model price from the lowest / highest variant price.</li>
         </ul>
@@ -500,12 +504,14 @@ export default function VehicleExcelImportManager() {
     {preview && <div className="space-y-3 rounded-xl border border-hairline bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h3 className="font-semibold">Import Preview</h3><p className="text-xs text-muted-foreground">Abhi tak database mein save nahi hua hai.</p></div>
-        <div className="flex flex-wrap gap-4 text-sm"><span><b>{summary.models}</b> model</span><span><b>{summary.variants}</b> variants</span><span><b>{summary.specifications}</b> specification values</span><span><b>{summary.images}</b> images</span></div>
+        <div className="flex flex-wrap gap-4 text-sm"><span><b>{summary.models}</b> model</span><span><b>{summary.variants}</b> variants</span><span><b>{summary.specifications}</b> specification values</span><span><b>{summary.images}</b> car images</span><span><b>{summary.colorImages}</b> colour images</span></div>
       </div>
       <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-sm"><thead><tr className="border-b border-hairline text-left text-xs uppercase text-muted-foreground"><th className="py-2 pr-3">Brand</th><th className="py-2 pr-3">Model</th><th className="py-2 pr-3">Variants</th><th className="py-2 pr-3">Price range</th><th className="py-2 pr-3">Images</th><th className="py-2">Action</th></tr></thead><tbody>{preview.models.map(model => {const exists=preview.existingCars.some(car=>norm(car.brand)===norm(model.brand)&&norm(car.name)===norm(model.name));return <tr key={model.brand+"-"+model.name} className="border-b border-hairline/70"><td className="py-3 pr-3">{model.brand}</td><td className="py-3 pr-3 font-medium">{model.name}</td><td className="py-3 pr-3">{model.variants.length}</td><td className="py-3 pr-3">{formatPrice(model.price)} – {formatPrice(model.max_price)}</td><td className="py-3 pr-3">{model.gallery.length}</td><td className="py-3">{exists?"Update existing":"Create new"}</td></tr>;})}</tbody></table></div>
       <div className="rounded-lg bg-secondary/50 p-3 text-sm">
         <div className="mb-2 flex items-center gap-2 font-medium"><ImageIcon className="h-4 w-4"/> Image link preview</div>
         <div className="flex flex-wrap gap-3">{Object.entries(preview.models[0]?.image_links || {}).map(([key,url]) => <a key={key} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary underline"><Link2 className="h-3 w-3"/>{key.replace(/_/g," ")}</a>)}</div>
+        <div className="mt-3 border-t border-hairline pt-3"><p className="mb-2 text-xs font-semibold text-muted-foreground">Colour-wise image links</p><div className="flex flex-wrap gap-3">{Object.entries(preview.models[0]?.color_images || {}).map(([name,url]) => <a key={name} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary underline"><Link2 className="h-3 w-3"/>{name}</a>)}</div></div>
+        {preview.models[0]?.description && <p className="mt-3 border-t border-hairline pt-3 text-xs text-muted-foreground"><b>Model description:</b> {preview.models[0].description}</p>}
       </div>
       <div className="flex flex-wrap justify-end gap-2"><button onClick={reset} disabled={saving} className="btn-ghost px-4 py-2 text-xs">Clear preview</button><button onClick={importData} disabled={saving || loading || errors.length>0} className="btn-showcardetail inline-flex items-center gap-2 px-4 py-2 text-xs">{saving?<Loader2 className="h-4 w-4 animate-spin"/>:<Upload className="h-4 w-4"/>}{saving?"Importing...":"Confirm & Import to Admin"}</button></div>
     </div>}
