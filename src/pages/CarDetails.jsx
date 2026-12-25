@@ -80,7 +80,7 @@ export default function CarDetails() {
   const specItemsFor=items=>items.flatMap(x=>(x.specifications||[]).flatMap(s=>s.items||[])).filter(x=>x.label);
   const hasFeature=x=>{const value=String(x.value??'').trim().toLowerCase();return value!==''&&!['no','false','not available','n/a','na','-','—'].includes(value);};
   const trimFeatures=items=>{const map=new Map();specItemsFor(items).filter(hasFeature).forEach(x=>map.set(String(x.label).trim().toLowerCase(),String(x.label).trim()));return map;};
-  const priceValue=n=>Number(n)>0?'₹'+(Number(n)/100000).toFixed(2)+' Lakh':'Price on request';
+  const priceValue=n=>Number(n)>0?'Rs. '+(Number(n)/100000).toFixed(2)+' Lakh':'Price on request';
   const metric=(item,keys)=>{const direct=keys.map(k=>item?.[k]).find(x=>x!==undefined&&x!==null&&String(x).trim()!=='');if(direct)return String(direct);const found=specItemsFor([item]).find(x=>keys.some(k=>new RegExp(k.replace(/_/g,'[ _]'),'i').test(String(x.label||''))));return found?.value||'';};
   const getTrimFeaturesOver=groupIndex=>{
     if(groupIndex<=0)return [];
@@ -127,7 +127,7 @@ export default function CarDetails() {
                     Compare
                   </label>
                 </div>
-                <p className="whitespace-nowrap text-lg font-semibold">{prices.length?priceValue(min)+(max>min?' - '+priceValue(max).replace('₹','Rs. '):''):'Price on request'}</p>
+                <p className="whitespace-nowrap text-lg font-semibold">{prices.length?(max>min?'Rs. '+(min/100000).toFixed(2)+' - '+(max/100000).toFixed(2)+' Lakh':priceValue(min)):'Price on request'}</p>
               </div>
               {addedFeatures.length>0&&previousTrim&&<div className="mt-3 text-[15px] leading-6 text-slate-700">
                 <b>Features over {previousTrim}:</b> {addedFeatures.join('  |  ')}
