@@ -27,7 +27,7 @@ export default function Browse() {
     return () => { mounted = false; };
   }, [sort]);
   const set = (key, val) => setFilters(f => ({ ...f, [key]: val }));
-  const clearFilters = () => setFilters({condition:'',body:'',fuel:'',transmission:'',seats:'',budget:'',q:''});
+  const clearFilters = () => setFilters({body:'',fuel:'',transmission:'',seats:'',budget:'',q:''});
   const filtered = cars.filter(c => {
     if (filters.body) { const actual=String(c.body_type||'').toLowerCase().replace(/[^a-z0-9]/g,''); const wanted=filters.body.toLowerCase().replace(/[^a-z0-9]/g,''); const match=actual===wanted||(wanted==='suv'&&actual.includes('suv'))||(wanted==='muv'&&['muv','mpv','minivan'].includes(actual))||(wanted==='sedanothers'&&!actual.includes('suv')&&!actual.includes('hatch'))||(wanted==='compactsuv'&&actual.includes('compact')&&actual.includes('suv')); if(!match)return false; }
     if (filters.fuel && String(c.fuel_type||'').toLowerCase() !== filters.fuel.toLowerCase()) return false;
@@ -47,7 +47,6 @@ export default function Browse() {
         <aside className={(showFilters ? 'block' : 'hidden') + ' lg:block'}><div className="bg-card border border-hairline p-5 sticky top-20">
           <div className="flex items-center justify-between mb-5"><h3 className="font-heading font-bold flex items-center gap-2"><SlidersHorizontal className="w-4 h-4 text-primary" /> Filters</h3>
             {activeCount > 0 && <button onClick={clearFilters} className="text-xs text-muted-foreground hover:text-primary">Clear ({activeCount})</button>}</div>
-          <FilterGroup title="Car Condition"><div className="flex flex-wrap gap-2">{['New','Used','Upcoming'].map(x => <Pill key={x} active={filters.condition===x} onClick={() => set('condition', filters.condition===x?'':x)}>{x} Cars</Pill>)}</div></FilterGroup>
           <FilterGroup title="Body Type"><div className="flex flex-wrap gap-2">{BODY_TYPES.map(x => <Pill key={x} active={filters.body===x} onClick={() => set('body', filters.body===x?'':x)}>{x}</Pill>)}</div></FilterGroup>
           <FilterGroup title="Fuel Type"><div className="flex flex-wrap gap-2">{FUELS.map(x => <Pill key={x} active={filters.fuel===x} onClick={() => set('fuel', filters.fuel===x?'':x)}>{x}</Pill>)}</div></FilterGroup>
           <FilterGroup title="Budget"><div className="flex flex-wrap gap-2">{BUDGETS.map(([x]) => <Pill key={x} active={filters.budget===x} onClick={() => set('budget', filters.budget===x?'':x)}>{x}</Pill>)}</div></FilterGroup>
