@@ -14,19 +14,19 @@ export default function VariantDetails(){
  const trimOrder=['Sigma','Delta','Delta Plus','Zeta','Zeta Plus','Alpha','Alpha (O)'];
  const groupName=item=>{
   const explicit=String(item.trim_name||item.trim||item.variant_group||'').trim();
-  if(explicit)return explicit.replace(/\\b(alpha\\s+o)\\b/i,'Alpha (O)').replace(/\\b(delta\\s+plus)\\b/i,'Delta Plus').replace(/\\b(zeta\\s+plus)\\b/i,'Zeta Plus').replace(/\\b\\w/g,ch=>ch.toUpperCase());
+  if(explicit)return explicit.replace(/\balpha\s+o\b/i,'Alpha (O)').replace(/\bdelta\s+plus\b/i,'Delta Plus').replace(/\bzeta\s+plus\b/i,'Zeta Plus').replace(/\b\w/g,ch=>ch.toUpperCase());
   let name=String(item.name||'Variant').trim();
   const modelName=String(car?.name||'').trim();
   if(modelName&&name.toLowerCase().startsWith(modelName.toLowerCase()))name=name.slice(modelName.length).trim();
-  const match=name.match(/(Alpha\\s*\\(O\\)|Alpha\\s+O|Delta\\s+Plus|Zeta\\s+Plus|Sigma|Delta|Zeta|Alpha)/i);
-  if(!match)return name.replace(/\\b(petrol|diesel|cng|electric|hybrid|manual|automatic|amt|cvt|dct|at|mt)\\b/ig,'').replace(/\\b\\d+(?:\\.\\d+)?\\s*(?:cc|l|litre|liter)\\b/ig,'').replace(/[|,/-]+/g,' ').replace(/\\s+/g,' ').trim()||'Variant';
-  return match[1].replace(/\\s+/g,' ').replace(/^alpha\\s+o$/i,'Alpha (O)').replace(/\\b\\w/g,ch=>ch.toUpperCase());
+  const match=name.match(/(Alpha\s*\(O\)|Alpha\s+O|Delta\s+Plus|Zeta\s+Plus|Sigma|Delta|Zeta|Alpha)/i);
+  if(!match)return name.replace(/\b(petrol|diesel|cng|electric|hybrid|manual|automatic|amt|cvt|dct|at|mt)\b/ig,'').replace(/\b\d+(?:\.\d+)?\s*(?:cc|l|litre|liter)\b/ig,'').replace(/[|,/-]+/g,' ').replace(/\s+/g,' ').trim()||'Variant';
+  return match[1].replace(/\s+/g,' ').replace(/^alpha\s+o$/i,'Alpha (O)').replace(/\b\w/g,ch=>ch.toUpperCase());
  };
  const groups=visibleVariants.reduce((acc,item)=>{const key=groupName(item);(acc[key]||(acc[key]=[])).push(item);return acc;},{});
  const orderedGroups=Object.entries(groups).sort((a,b)=>{const ai=trimOrder.findIndex(x=>x.toLowerCase()===a[0].toLowerCase()),bi=trimOrder.findIndex(x=>x.toLowerCase()===b[0].toLowerCase());return (ai<0?999:ai)-(bi<0?999:bi)||a[0].localeCompare(b[0]);});
  const matchesFilter=(item,filter,type)=>{
   if(filter==='All')return true;
-  const field=String(type==='fuel'?item.fuel_type:item.transmission||'').toLowerCase();
+  const field=String((type==='fuel'?item.fuel_type:item.transmission)||'').toLowerCase();
   const name=String(item.name||'').toLowerCase();
   const token=filter.toLowerCase();
   return field.includes(token)||name.includes(token);
