@@ -64,12 +64,13 @@ export default function CarDetails() {
     const explicit=v.trim_name||v.trim||v.variant_group;
     if(explicit)return String(explicit).trim();
     let raw=String(v.name||'Variant');
-    [car.brand,car.name].filter(Boolean).sort((a,b)=>String(b).length-String(a).length).forEach(prefix=>{raw=raw.replace(new RegExp('^'+String(prefix).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\  const filteredVariants=visibleVariants.filter(v=>(fuelFilter==='All'||String(v.fuel_type||'').toLowerCase()===fuelFilter.toLowerCase())&&(transFilter==='All'||String(v.transmission||'').toLowerCase().includes(transFilter.toLowerCase())));
-  const trimName=v=>String(v.name||'Variant').replace(/\\s*[-|/]?\\s*(petrol|diesel|cng|electric|hybrid)\\s*$/i,'').replace(/\\s*[-|/]?\\s*(manual|automatic|amt|cvt|dct|at|mt)\\s*$/i,'').trim()||String(v.name||'Variant');
-  const variantGroups=filteredVariants.reduce((groups,v)=>{const name=trimName(v);if(!groups[name])groups[name]=[];groups[name].push(v);return groups;},{});')+'\\\\s*','i'),'');});
-    const match=raw.match(/\\b(Alpha\\s*\\(O\\)|Alpha\\s+O|Delta\\s+Plus|Zeta\\s+Plus|Sigma|Delta|Zeta|Alpha)\\b/i);
-    if(match)return match[1].replace(/\\s+/g,' ').replace(/^alpha\\s+o$/i,'Alpha (O)').replace(/\\b\\w/g,x=>x.toUpperCase());
-    return raw.replace(/\\b(petrol|diesel|cng|electric|hybrid|manual|automatic|amt|cvt|dct|at|mt)\\b/ig,'').replace(/\\b\\d+(?:\\.\\d+)?\\s*(?:cc|l|litre|liter)\\b/ig,'').replace(/[|,/-]+/g,' ').replace(/\\s+/g,' ').trim()||String(v.name||'Variant');
+    [car.brand,car.name].filter(Boolean).sort((x,y)=>String(y).length-String(x).length).forEach(prefix=>{
+      const p=String(prefix).trim();
+      if(raw.toLowerCase().startsWith(p.toLowerCase()))raw=raw.slice(p.length).trim();
+    });
+    const match=raw.match(/\b(Alpha\s*\(O\)|Alpha\s+O|Delta\s+Plus|Zeta\s+Plus|Sigma|Delta|Zeta|Alpha)\b/i);
+    if(match)return match[1].replace(/\s+/g,' ').replace(/^alpha\s+o$/i,'Alpha (O)').replace(/\b\w/g,x=>x.toUpperCase());
+    return raw.replace(/\b(petrol|diesel|cng|electric|hybrid|manual|automatic|amt|cvt|dct|at|mt)\b/ig,'').replace(/\b\d+(?:\.\d+)?\s*(?:cc|l|litre|liter)\b/ig,'').replace(/[|,/-]+/g,' ').replace(/\s+/g,' ').trim()||String(v.name||'Variant');
   };
   const variantGroups=visibleVariants.reduce((groups,v)=>{const name=trimName(v);if(!groups[name])groups[name]=[];groups[name].push(v);return groups;},{});
   const orderedTrimGroups=Object.entries(variantGroups).sort((a,b)=>{
@@ -81,7 +82,7 @@ export default function CarDetails() {
   const trimFeatures=items=>{const map=new Map();specItemsFor(items).filter(hasFeature).forEach(x=>map.set(String(x.label).trim().toLowerCase(),String(x.label).trim()));return map;};
   const priceValue=n=>Number(n)>0?'₹'+(Number(n)/100000).toFixed(2)+' Lakh':'Price on request';
   const metric=(item,keys)=>{const direct=keys.map(k=>item?.[k]).find(x=>x!==undefined&&x!==null&&String(x).trim()!=='');if(direct)return String(direct);const found=specItemsFor([item]).find(x=>keys.some(k=>new RegExp(k.replace(/_/g,'[ _]'),'i').test(String(x.label||''))));return found?.value||'';};
-  const getTrimFeaturesOver=(groupIndex)=>{
+  const getTrimFeaturesOver=groupIndex=>{
     if(groupIndex<=0)return [];
     const current=trimFeatures(orderedTrimGroups[groupIndex][1]),previous=trimFeatures(orderedTrimGroups[groupIndex-1][1]);
     return [...current.entries()].filter(([key])=>!previous.has(key)).map(([,label])=>label).slice(0,16);
