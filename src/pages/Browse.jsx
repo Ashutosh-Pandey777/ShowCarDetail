@@ -17,7 +17,7 @@ export default function Browse() {
   const [showFilters, setShowFilters] = useState(() => params.get('filters') === '1');
   const [sort, setSort] = useState('-created_date');
   const [filters, setFilters] = useState({
-    condition: params.get('condition') || '', body: params.get('body') || '',
+    body: params.get('body') || '',
     fuel: params.get('fuel') || '', transmission: params.get('transmission') || '', seats: params.get('seats') || '', budget: params.get('budget') || '', q: params.get('q') || '',
   });
   useEffect(() => {
