@@ -133,7 +133,8 @@ function parseComparisonWorkbook(buffer, knownBrands) {
   const transmissionRow = findLabelRow(rows, "Transmission", headerIndex + 1);
   const fuelRow = findLabelRow(rows, "Fuel Type", headerIndex + 1);
   const brochureRow = findLabelRow(rows, "Brochure");
-  const descriptionRow = findLabelRow(rows, "Description");
+  // Description is in column A on this workbook (unlike most labels in column B).
+  const descriptionRow = rows.findIndex(row => norm(row[0]) === "description" || norm(row[1]) === "description");
   const introDescription = text(rows[2]?.[1]);
   const colourRow = findLabelRow(rows, "Colours");
   const reviewsRow = findLabelRow(rows, "User Reviews");
@@ -254,18 +255,8 @@ function parseComparisonWorkbook(buffer, knownBrands) {
   const brochureUrl = variants.map(variant => variant.brochure_url).find(Boolean) || "";
   const colorReferenceUrl = variants.map(variant => variant.color_reference_url).find(Boolean) || "";
   const description = introDescription || variants.map(variant => variant.description).find(Boolean) || "";
-  const modelSpecifications = [];
-  const firstSpecLabels = new Set();
-  for (const variant of variants) {
-    for (const section of variant.specifications) {
-      for (const item of section.items) {
-        const key = norm(section.section) + "|" + norm(item.label);
-        if (firstSpecLabels.has(key)) continue;
-        firstSpecLabels.add(key);
-        addSpec(modelSpecifications, section.section, item.label, item.value);
-      }
-    }
-  }
+  // Do not derive model-level "common specifications" from variant data.
+  // The values belong to each variant; existing manually maintained common specs are preserved on merge.
 
   const model = {
     brand,
@@ -292,16 +283,16 @@ function parseComparisonWorkbook(buffer, knownBrands) {
     color_reference_url: colorReferenceUrl,
     colors: unique(variants.flatMap(variant => variant.colors)),
     variants,
-    model_specifications: modelSpecifications,
+    model_specifications: [],
     import_source: "Original comparison Excel format"
   };
 
   return {
     models: [model],
     warnings: [
-      "Excel mein " + variants.length + " variants aur " + firstSpecLabels.size + " specification fields detect hue.",
+      "Excel mein " + variants.length + " variants aur " + variants.reduce((total, variant) => total + variant.specifications.reduce((sum, section) => sum + section.items.length, 0), 0) + " variant specification values detect hue.",
       "Image links ko model cover, gallery aur image_links mein map kiya gaya hai.",
-      Object.keys(allColorImages).length + " colour-wise image URLs aur " + (description ? "model description" : "no model description") + " detect hue.",
+      Object.keys(allColorImages).length + " colour-wise image URLs, " + variants.filter(variant => variant.description).length + " variant descriptions aur " + (description ? "model description" : "no model description") + " detect hue.",
       "Excel mein on-road price nahi mila; sirf source ka ex-showroom variant price import hoga."
     ]
   };
